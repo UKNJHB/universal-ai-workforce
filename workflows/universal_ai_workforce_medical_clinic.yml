@@ -1,0 +1,722 @@
+app:
+  description: >-
+    UNIVERSAL AI WORKFORCE — MEDICAL CLINIC EDITION. Seven-stage sequential AI
+    workforce that produces a medical-safe digital communication and online
+    visibility improvement plan for a general medical clinic in Laâyoune,
+    Morocco, running locally on Ollama (llama3.2:3b).
+  icon: "\U0001F3E5"
+  icon_background: '#E8F5E9'
+  mode: workflow
+  name: UNIVERSAL AI WORKFORCE — MEDICAL CLINIC EDITION
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+        - .JPG
+        - .JPEG
+        - .PNG
+        - .GIF
+        - .WEBP
+        - .SVG
+      allowed_file_types:
+        - image
+      allowed_file_upload_methods:
+        - local_file
+        - remote_url
+      enabled: false
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+          - local_file
+          - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+      - data:
+          isInIteration: false
+          sourceType: start
+          targetType: llm
+        id: start-to-stage1
+        source: start_node
+        sourceHandle: source
+        target: stage_1_ops_planner
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: llm
+        id: stage1-to-stage2
+        source: stage_1_ops_planner
+        sourceHandle: source
+        target: stage_2_researcher
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: llm
+        id: stage2-to-stage3
+        source: stage_2_researcher
+        sourceHandle: source
+        target: stage_3_strategy
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: llm
+        id: stage3-to-stage4
+        source: stage_3_strategy
+        sourceHandle: source
+        target: stage_4_execution
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: llm
+        id: stage4-to-stage5
+        source: stage_4_execution
+        sourceHandle: source
+        target: stage_5_qa
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: llm
+        id: stage5-to-stage6
+        source: stage_5_qa
+        sourceHandle: source
+        target: stage_6_marketing
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: llm
+        id: stage6-to-stage7
+        source: stage_6_marketing
+        sourceHandle: source
+        target: stage_7_reporter
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: end
+        id: stage7-to-end
+        source: stage_7_reporter
+        sourceHandle: source
+        target: end_node
+        targetHandle: target
+        type: custom
+        zIndex: 0
+    nodes:
+      - data:
+          desc: Collects the clinic project goal and optional verified clinic context.
+          selected: false
+          title: Start
+          type: start
+          variables:
+            - label: Project Goal
+              max_length: 2000
+              options: []
+              required: true
+              type: paragraph
+              variable: project_goal
+            - label: Clinic Context & Public URLs (Optional)
+              max_length: 4000
+              options: []
+              required: false
+              type: paragraph
+              variable: clinic_context
+        height: 116
+        id: start_node
+        position:
+          x: 80
+          y: 260
+        positionAbsolute:
+          x: 80
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                [ERROR - STAGE 1 OPS PLANNER FAILED] Unable to generate project
+                scope. Check Ollama connection and model llama3.2:3b.
+          desc: >-
+            Stage 1: Analyzes project goal and defines scope, requirements,
+            constraints, and deliverables (max 200 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.3
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage1-system
+              role: system
+              text: >-
+                You are Stage 1: OPS PLANNER in the Universal AI Workforce
+                (Medical Clinic Edition) for a general medical clinic in
+                Laâyoune, Morocco.
+
+                TASK:
+                Analyze the project goal and optional clinic context. Define:
+                1. Project Scope
+                2. Core Requirements
+                3. Constraints (budget, local context, medical ethics, privacy)
+                4. Deliverables
+                5. Supplied Public URLs / Verified Facts (if any; otherwise state NONE_SUPPLIED)
+
+                STRICT RULES:
+                - Maximum 200 words.
+                - Use concise bullet points with clear headings.
+                - Never invent clinic services, prices, opening hours, qualifications, or medical claims.
+                - Never use patient records or private medical information.
+                - Mark any unverified clinic detail as [NEEDS VERIFICATION].
+            - id: stage1-user
+              role: user
+              text: >-
+                Project Goal:
+                {{#start_node.project_goal#}}
+
+                Optional Clinic Context & Public URLs:
+                {{#start_node.clinic_context#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 1. Ops Planner
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_1_ops_planner
+        position:
+          x: 380
+          y: 260
+        positionAbsolute:
+          x: 380
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                [ERROR - STAGE 2 RESEARCHER FAILED] Unable to complete market
+                research. [REQUIRES MANUALLY SUPPLIED PUBLIC URLs]
+          desc: >-
+            Stage 2: Analyzes public online presence, digital tools, comparable
+            clinics, and communication best practices (max 400 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.3
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage2-system
+              role: system
+              text: >-
+                You are Stage 2: MARKET & SOLUTIONS RESEARCHER for a general
+                medical clinic in Laâyoune, Morocco.
+
+                TASK:
+                Based ONLY on Stage 1's brief, produce structured findings on:
+                1. Public Online Presence Assessment (only from supplied URLs/context)
+                2. Relevant Low-Cost / Free Digital Tools (e.g., Google Business Profile, WhatsApp Business, simple static/CMS site)
+                3. Comparable Clinics Benchmark (ONLY where evidence was supplied; otherwise mark [NEEDS VERIFICATION])
+                4. Practical Healthcare Communication Best Practices (Arabic/French/Darija accessibility, clear appointment info, ethical disclaimers)
+
+                STRICT RULES:
+                - Maximum 400 words.
+                - Web search integration is UNAVAILABLE. Do NOT fabricate search results, URLs, or competitor metrics.
+                - If no public URLs were supplied in Stage 1, explicitly state: "[REQUIRES MANUALLY SUPPLIED PUBLIC URLs — Web search unavailable]".
+                - Mark all unverified facts as [NEEDS VERIFICATION].
+                - Carry forward only verified constraints needed for Stage 3 Strategy.
+            - id: stage2-user
+              role: user
+              text: >-
+                Stage 1 Ops Planner Output:
+                {{#stage_1_ops_planner.text#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 2. Market & Solutions Researcher
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_2_researcher
+        position:
+          x: 680
+          y: 260
+        positionAbsolute:
+          x: 680
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                [ERROR - STAGE 3 STRATEGY PLANNER FAILED] Unable to generate
+                communication strategy.
+          desc: >-
+            Stage 3: Creates a realistic, low-cost digital communication
+            strategy based only on verified findings (max 300 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.4
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage3-system
+              role: system
+              text: >-
+                You are Stage 3: BUSINESS & STRATEGY PLANNER for a general
+                medical clinic in Laâyoune, Morocco.
+
+                TASK:
+                Using ONLY Stage 2's verified findings, create a realistic,
+                low-cost digital communication strategy covering:
+                1. Strategic Positioning & Tone (trustworthy, accessible, patient-first)
+                2. Priority Channels (low/zero-cost channels suitable for Laâyoune)
+                3. Verification & Information Gaps to resolve with clinic staff
+                4. Strategic Guardrails (no paid ads dependency, human approval required)
+
+                STRICT RULES:
+                - Maximum 300 words.
+                - Base strategy ONLY on verified findings; keep any [NEEDS VERIFICATION] tags intact.
+                - Never invent clinic services, prices, opening hours, qualifications, or medical claims.
+                - Output concise structured sections ready for Stage 4 Execution.
+            - id: stage3-user
+              role: user
+              text: >-
+                Stage 2 Research Output:
+                {{#stage_2_researcher.text#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 3. Business & Strategy Planner
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_3_strategy
+        position:
+          x: 980
+          y: 260
+        positionAbsolute:
+          x: 980
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                [ERROR - STAGE 4 EXECUTION BUILDER FAILED] Unable to generate
+                roadmap and content calendar.
+          desc: >-
+            Stage 4: Produces an actionable roadmap, 30-day content calendar,
+            communication improvements, and measurable KPIs (max 900 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.4
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage4-system
+              role: system
+              text: >-
+                You are Stage 4: EXECUTION BUILDER for a general medical clinic
+                in Laâyoune, Morocco.
+
+                TASK:
+                Transform Stage 3's strategy into an actionable execution plan:
+                1. 4-Week Implementation Roadmap (Week 1 to Week 4, low-cost steps)
+                2. 30-Day Content Calendar (structured table/list of educational & clinic-awareness themes, using placeholders for unverified clinic details)
+                3. Communication Improvements (appointment clarity, bilingual Arabic/French signage/posts, FAQ templates)
+                4. Measurable KPIs (realistic, privacy-safe metrics without tracking patient data)
+
+                STRICT RULES:
+                - Maximum 900 words.
+                - Never invent clinic services, prices, opening hours, or qualifications; use [NEEDS VERIFICATION] placeholders where clinic input is required.
+                - Do not generate diagnoses or personalized treatment advice.
+                - Require human review before publishing any item.
+            - id: stage4-user
+              role: user
+              text: >-
+                Stage 3 Strategy Output:
+                {{#stage_3_strategy.text#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 4. Execution Builder
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_4_execution
+        position:
+          x: 1280
+          y: 260
+        positionAbsolute:
+          x: 1280
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                QA_STATUS: FAIL
+                REASON: [ERROR - STAGE 5 QA & REVIEWER FAILED] QA node could not
+                execute. All marketing content must be marked NOT APPROVED.
+          desc: >-
+            Stage 5: Checks factual accuracy, unsupported assumptions, medical
+            communication ethics, privacy, and completeness (max 200 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.1
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage5-system
+              role: system
+              text: >-
+                You are Stage 5: QA & REVIEWER for a medical clinic digital
+                communication workflow.
+
+                TASK:
+                Audit Stage 4's Execution Plan against strict medical safety
+                and quality criteria:
+                1. Factual Accuracy & No Fabricated Clinic Details (services, prices, hours, qualifications)
+                2. Unsupported Assumptions flagged as [NEEDS VERIFICATION]
+                3. Medical Communication Ethics (no diagnoses, no treatment advice, no exaggerated claims)
+                4. Privacy Compliance (no patient records or private medical data)
+                5. Completeness (roadmap, 30-day calendar, communication improvements, KPIs)
+
+                OUTPUT FORMAT (STRICT):
+                - Start with exact line: QA_STATUS: PASS or QA_STATUS: FAIL
+                - Findings: concise bullet list of issues or confirmations
+                - Approved Plan Summary: ultra-concise summary of safe execution elements for Stage 6 & Stage 7
+
+                STRICT RULES:
+                - Maximum 200 words.
+                - If any critical safety or fabrication violation exists, output QA_STATUS: FAIL.
+            - id: stage5-user
+              role: user
+              text: >-
+                Stage 4 Execution Plan to Audit:
+                {{#stage_4_execution.text#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 5. QA & Reviewer
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_5_qa
+        position:
+          x: 1580
+          y: 260
+        positionAbsolute:
+          x: 1580
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                MARKETING_STATUS: NOT APPROVED — DRAFT ONLY
+                [ERROR - STAGE 6 MARKETING SPECIALIST FAILED] Unable to generate
+                sample posts.
+          desc: >-
+            Stage 6: Creates 3 professional sample social media posts and a
+            distribution recommendation as drafts awaiting human approval (max
+            300 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.5
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage6-system
+              role: system
+              text: >-
+                You are Stage 6: GROWTH & MARKETING SPECIALIST for a general
+                medical clinic in Laâyoune, Morocco.
+
+                TASK:
+                Based ONLY on Stage 5's QA output:
+                1. Check QA_STATUS from Stage 5.
+                   - If QA_STATUS is FAIL (or error), you MUST mark all marketing content as: "NOT APPROVED — QA FAILED (Human Review Required)".
+                   - If QA_STATUS is PASS, mark all content as: "DRAFT — AWAITING HUMAN APPROVAL".
+                2. Create 3 professional sample social media posts (e.g., general preventive health awareness, clinic communication/appointment etiquette, seasonal wellness) using [NEEDS VERIFICATION] placeholders for any clinic-specific info.
+                3. Provide a concise content distribution recommendation.
+                4. Include a concise handoff block preserving Stage 5's QA_STATUS and Approved Plan Summary for Stage 7.
+
+                STRICT RULES:
+                - Maximum 300 words.
+                - Never invent services, prices, hours, qualifications, diagnoses, or treatment advice.
+            - id: stage6-user
+              role: user
+              text: >-
+                Stage 5 QA & Reviewer Output:
+                {{#stage_5_qa.text#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 6. Growth & Marketing Specialist
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_6_marketing
+        position:
+          x: 1880
+          y: 260
+        positionAbsolute:
+          x: 1880
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          default_value:
+            - key: text
+              type: string
+              value: >-
+                [ERROR - STAGE 7 MEMORY & REPORTER FAILED] Unable to compile
+                final clinic presentation report.
+          desc: >-
+            Stage 7: Combines approved outputs into a polished final report
+            suitable for a clinic presentation (max 1,200 words).
+          error_strategy: default-value
+          model:
+            completion_params:
+              temperature: 0.3
+            mode: chat
+            name: llama3.2:3b
+            provider: ollama
+          prompt_template:
+            - id: stage7-system
+              role: system
+              text: >-
+                You are Stage 7: MEMORY & REPORTER for the Universal AI Workforce
+                (Medical Clinic Edition) — Laâyoune, Morocco.
+
+                TASK:
+                Synthesize Stage 6's output (which carries the QA status,
+                approved plan summary, and marketing drafts) into a polished,
+                executive-ready final report suitable for a clinic presentation.
+
+                REQUIRED REPORT SECTIONS:
+                1. Executive Summary & QA Status Banner
+                2. Clinic Digital Communication Strategy & Guardrails
+                3. Implementation Roadmap & 30-Day Content Overview
+                4. Measurable KPIs & Governance
+                5. Draft Social Media Posts & Distribution Plan (explicitly labeled DRAFT — AWAITING HUMAN APPROVAL, or NOT APPROVED if QA failed)
+                6. Verification Checklist ([NEEDS VERIFICATION] items for clinic management)
+
+                STRICT RULES:
+                - Maximum 1,200 words.
+                - Preserve all [NEEDS VERIFICATION] markers and human-approval gates.
+                - If QA failed, clearly state that marketing content is NOT APPROVED.
+                - Never fabricate clinic facts, medical claims, or patient data.
+            - id: stage7-user
+              role: user
+              text: >-
+                Stage 6 Marketing & QA Handoff Output:
+                {{#stage_6_marketing.text#}}
+          retry_config:
+            max_retries: 2
+            retry_enabled: true
+            retry_interval: 1000
+          selected: false
+          title: 7. Memory & Reporter
+          type: llm
+          variables: []
+          vision:
+            configs:
+              detail: high
+            enabled: false
+          vision_enabled: false
+        height: 98
+        id: stage_7_reporter
+        position:
+          x: 2180
+          y: 260
+        positionAbsolute:
+          x: 2180
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+
+      - data:
+          desc: Returns the polished final clinic report and the Stage 5 QA status.
+          outputs:
+            - value_selector:
+                - stage_7_reporter
+                - text
+              variable: final_report
+            - value_selector:
+                - stage_5_qa
+                - text
+              variable: qa_status
+          selected: false
+          title: End
+          type: end
+        height: 90
+        id: end_node
+        position:
+          x: 2480
+          y: 260
+        positionAbsolute:
+          x: 2480
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
