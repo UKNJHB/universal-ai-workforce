@@ -1,5 +1,7 @@
 # Universal AI Workforce
 
+> **Live Interactive Demo (Dify):** [Run Universal AI Workforce Workflow](https://udify.app/workflow/Ssb5nu1hhlTTr6qg)
+
 **Universal AI Workforce** is a domain-agnostic multi-agent AI governance framework designed to turn raw objectives into verified, execution-ready deliverables—without hallucinated claims, unvetted marketing, or runaway context bloat.
 
 ---
