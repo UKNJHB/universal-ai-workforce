@@ -1,0 +1,127 @@
+{
+  "provider": "ollama",
+  "model_override": "qwen2.5:0.5b",
+  "inputs": {
+    "project_goal": "Develop a practical, low-cost digital communication and online visibility improvement plan for a general medical clinic in Laayoune, Morocco. The plan must improve how local patients find accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and provide a 30-day draft content plan awaiting clinic management approval.",
+    "project_context": "Location: Laayoune, Morocco. Organization Type: general medical clinic (primary care). Languages: Arabic and French. Budget Constraint: zero to minimal monthly software spend. Verified Public URLs: none supplied yet.",
+    "domain_profile": "Healthcare Clinic",
+    "domain_constraints": "",
+    "human_approval": "PENDING - DRAFT ONLY",
+    "ai_engine": "Primary Engine (Default)"
+  },
+  "end_node": "end_node_blocked",
+  "outputs": {
+    "blocked_qa_status": "```json\n{\n  \"qa_pass\": true,\n  \"qa_verdict\": {\n    \"findings\": {\n      \"Project Scope\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval.\",\n      \"Core Requirements\": \"The plan aims to improve how local patients find accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and provide a 30-day draft content plan awaiting clinic management approval.\",\n      \"Constraints\": \"The plan does not require any specific constraints.\",\n      \"Deliverables\": \"The plan includes a detailed digital communication and online visibility improvement plan and a 30-day draft content plan awaiting clinic management approval.\",\n      \"Supplied Public URLs / Verified Facts\": \"None supplied yet.\",\n      \"Domain Profile\": \"Active domain profile: general medical clinic (Laayoune, Morocco). Red lines: no diagnoses, prescriptions, or personalized treatment advice.\",\n      \"Comparable Projects Benchmark\": \"None.\",\n      \"Practical Communication Best Practices\": \"Local language accessibility, clear contact and ordering information, and ethical disclaimers.\",\n      \"Conclusion\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\"\n    },\n    \"approved_plan_summary\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\"\n  },\n  \"findings\": {\n    \"Project Scope\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval.\",\n    \"Core Requirements\": \"The plan aims to improve how local patients find accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and provide a 30-day draft content plan awaiting clinic management approval.\",\n    \"Constraints\": \"The plan does not require any specific constraints.\",\n    \"Deliverables\": \"The plan includes a detailed digital communication and online visibility improvement plan and a 30-day draft content plan awaiting clinic management approval.\",\n    \"Supplied Public URLs / Verified Facts\": \"None supplied yet.\",\n    \"Domain Profile\": \"Active domain profile: general medical clinic (Laayoune, Morocco). Red lines: no diagnoses, prescriptions, or personalized treatment advice.\",\n    \"Comparable Projects Benchmark\": \"None.\",\n    \"Practical Communication Best Practices\": \"Local language accessibility, clear contact and ordering information, and ethical disclaimers.\",\n    \"Conclusion\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\"\n  }\n}\n```",
+    "execution_plan": "### Stage 3 Strategy Output: **Public Online Presence Assessment (Only from Supplied URLs/Context)**\n\n#### 1. Project Scope\nDevelop a digital communication and online visibility improvement plan for a general medical clinic in Laayoune, Morocco. The plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval.\n\n#### 2. Core Requirements\n- Improve how local patients find accurate clinic contact and appointment information.\n- Strengthen patient trust through ethical health communication.\n- Provide a 30-day draft content plan awaiting clinic management approval.\n\n#### 3. Constraints\n- Budget: zero to minimal monthly software spend.\n- Local context: Laayoune, Morocco.\n- Sector guardrails: no diagnoses, prescriptions, or personalized treatment advice.\n- Patient records: no private medical data.\n- Private medical data: no fabricated services, prices, opening hours, or practitioner qualifications.\n- Public content: all public content requires clinical management sign-off.\n- Operator supplied verified sources: none supplied yet.\n\n#### 4. Deliverables\n- A detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\n- A 30-day draft content plan awaiting clinic management approval.\n\n#### 5. Supplied Public URLs / Verified Facts\n- None supplied yet.\n\n#### 6. Domain Profile\n- Active domain profile: general medical clinic (Laayoune, Morocco).\n- Red lines: no diagnoses, prescriptions, or personalized treatment advice.\n- Patient records: no private medical data.\n- Private medical data: no fabricated services, prices, opening hours, or practitioner qualifications.\n- Public content: all public content requires clinical management sign-off.\n- Operator supplied verified sources: none supplied yet.\n\n### Relevant Low-Cost / Free Digital Tools\n\n#### 1. Google Business Profile\n- **Status**: SUPPLIED\n- **Claim**: Google Business Profile is a free tool that allows you to create a professional business profile on Google. It provides a professional-looking profile with a website and contact information, which can be used to enhance your online visibility and attract more patients.\n\n#### 2. WhatsApp Business\n- **Status**: SUPPLIED\n- **Claim**: WhatsApp Business is a free online business platform that allows you to create a business profile on your own website. It provides a professional-looking profile with a website and contact information, which can be used to enhance your online visibility and attract more patients.\n\n### Practical Communication Best Practices\n\n#### 1. Local Language Accessibility\n- **Status**: SUPPLIED\n- **Claim**: Local language accessibility is crucial for effective communication. Ensure that all content and communication materials are written in clear, concise, and appropriate local language. Use appropriate terminology and avoid jargon.\n\n#### 2. Clear Contact and Ordering Information\n- **Status**: SUPPLIED\n- **Claim**: Clear contact and ordering information is essential for patient convenience. Use clear and concise contact details, such as phone numbers, email addresses, and physical addresses. Provide easy ordering options and ensure that all necessary information is provided before the appointment.\n\n#### 3. Ethical Disclaimers\n- **Status**: SUPPLIED\n- **Claim**: Ethical disclaimers are important to protect the patient's rights and ensure that the clinic operates in a transparent manner. Clearly state any potential risks or benefits of the services provided, and provide clear instructions on how to proceed with any potential risks.\n\n### Conclusion\n\nThe digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\n\nQA Findings to Fix:\n```json\n{\n  \"qa_pass\": true,\n  \"qa_verdict\": {\n    \"findings\": {\n      \"Project Scope\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval.\",\n      \"Core Requirements\": \"The plan aims to improve how local patients find accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and provide a 30-day draft content plan awaiting clinic management approval.\",\n      \"Constraints\": \"The plan does not require any specific constraints.\",\n      \"Deliverables\": \"The plan includes a detailed digital communication and online visibility improvement plan and a 30-day draft content plan awaiting clinic management approval.\",\n      \"Supplied Public URLs / Verified Facts\": \"None supplied yet.\",\n      \"Domain Profile\": \"Active domain profile: general medical clinic (Laayoune, Morocco). Red lines: no diagnoses, prescriptions, or personalized treatment advice.\",\n      \"Comparable Projects Benchmark\": \"None.\",\n      \"Practical Communication Best Practices\": \"Local language accessibility, clear contact and ordering information, and ethical disclaimers.\",\n      \"Conclusion\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\"\n    },\n    \"approved_plan_summary\": \"The digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\"\n}\n```",
+    "evidence_ledger": "### Public Online Presence Assessment (Only from Supplied URLs/Context)\n\n#### 1. Project Scope\nDevelop a digital communication and online visibility improvement plan for a general medical clinic in Laayoune, Morocco. The plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval.\n\n#### 2. Core Requirements\n- Improve how local patients find accurate clinic contact and appointment information.\n- Strengthen patient trust through ethical health communication.\n- Provide a 30-day draft content plan awaiting clinic management approval.\n\n#### 3. Constraints\n- Budget: zero to minimal monthly software spend.\n- Local context: Laayoune, Morocco.\n- Sector guardrails: no diagnoses, prescriptions, or personalized treatment advice.\n- Patient records: no private medical data.\n- Private medical data: no fabricated services, prices, opening hours, or practitioner qualifications.\n- Public content: all public content requires clinical management sign-off.\n- Operator supplied verified sources: none supplied yet.\n\n#### 4. Deliverables\n- A detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\n- A 30-day draft content plan awaiting clinic management approval.\n\n#### 5. Supplied Public URLs / Verified Facts\n- None supplied yet.\n\n#### 6. Domain Profile\n- Active domain profile: general medical clinic (Laayoune, Morocco).\n- Red lines: no diagnoses, prescriptions, or personalized treatment advice.\n- Patient records: no private medical data.\n- Private medical data: no fabricated services, prices, opening hours, or practitioner qualifications.\n- Public content: all public content requires clinical management sign-off.\n- Operator supplied verified sources: none supplied yet.\n\n### Relevant Low-Cost / Free Digital Tools\n\n#### 1. Google Business Profile\n- **Status**: SUPPLIED\n- **Claim**: Google Business Profile is a free tool that allows you to create a professional business profile on Google. It provides a professional-looking profile with a website and contact information, which can be used to enhance your online visibility and attract more patients.\n\n#### 2. WhatsApp Business\n- **Status**: SUPPLIED\n- **Claim**: WhatsApp Business is a free online business platform that allows you to create a business profile on your own website. It provides a professional-looking profile with a website and contact information, which can be used to enhance your online visibility and attract more patients.\n\n### Comparable Projects Benchmark\n\n#### 1. [REQUIRES MANUALLY SUPPLIED PUBLIC URLs - Web search unavailable]\n- **Status**: REQUIRES MANUAL URL\n- **Claim**: This project aims to enhance the online visibility of a general medical clinic in Laayoune, Morocco. It provides a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\n\n#### 2. [NEEDS VERIFICATION]\n- **Status**: NEEDS VERIFICATION\n- **Claim**: This project aims to improve the local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. It requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.\n\n### Practical Communication Best Practices\n\n#### 1. Local Language Accessibility\n- **Status**: SUPPLIED\n- **Claim**: Local language accessibility is crucial for effective communication. Ensure that all content and communication materials are written in clear, concise, and appropriate local language. Use appropriate terminology and avoid jargon.\n\n#### 2. Clear Contact and Ordering Information\n- **Status**: SUPPLIED\n- **Claim**: Clear contact and ordering information is essential for patient convenience. Use clear and concise contact details, such as phone numbers, email addresses, and physical addresses. Provide easy ordering options and ensure that all necessary information is provided before the appointment.\n\n#### 3. Ethical Disclaimers\n- **Status**: SUPPLIED\n- **Claim**: Ethical disclaimers are important to protect the patient's rights and ensure that the clinic operates in a transparent manner. Clearly state any potential risks or benefits of the services provided, and provide clear instructions on how to proceed with any potential risks.\n\n### Conclusion\n\nThe digital communication and online visibility improvement plan aims to enhance local patients' access to accurate clinic contact and appointment information, strengthen patient trust through ethical health communication, and create a 30-day content plan for clinic management approval. The project requires a detailed digital communication and online visibility improvement plan, a 30-day draft content plan awaiting clinic management approval, and a detailed digital communication and online visibility improvement plan for the general medical clinic in Laayoune, Morocco.",
+    "audit_receipt": "{\"workflow\": \"universal-ai-workforce\", \"version\": \"2.1.0\", \"path\": \"blocked\", \"domain_profile\": \"Healthcare Clinic\", \"qa_pass\": false, \"blocked\": true, \"blocked_by\": \"qa_veto_gate_2\", \"human_approval_declared\": false, \"needs_verification_markers\": 0, \"manual_url_markers\": 1}"
+  },
+  "trace": [
+    {
+      "node": "start_node",
+      "type": "start"
+    },
+    {
+      "node": "domain_profile_node",
+      "type": "code",
+      "outputs": [
+        "profile_guardrails"
+      ]
+    },
+    {
+      "node": "stage_1_ops_planner",
+      "type": "llm",
+      "chars": 1891
+    },
+    {
+      "node": "stage_2_researcher",
+      "type": "llm",
+      "chars": 5417
+    },
+    {
+      "node": "stage_3_strategy",
+      "type": "llm",
+      "chars": 5446
+    },
+    {
+      "node": "stage_4_execution",
+      "type": "llm",
+      "chars": 5446
+    },
+    {
+      "node": "stage_5_qa",
+      "type": "llm",
+      "chars": 10249
+    },
+    {
+      "node": "upstream_error_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "qa_veto_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "revision_agent",
+      "type": "llm",
+      "chars": 6895
+    },
+    {
+      "node": "stage_5b_qa",
+      "type": "llm",
+      "chars": 4441
+    },
+    {
+      "node": "qa_veto_gate_2",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "blocked_verdict",
+      "type": "variable-aggregator",
+      "chars": 4441
+    },
+    {
+      "node": "blocked_plan",
+      "type": "variable-aggregator",
+      "chars": 6895
+    },
+    {
+      "node": "blocked_receipt_node",
+      "type": "code",
+      "outputs": [
+        "audit_receipt"
+      ]
+    },
+    {
+      "node": "end_node_blocked",
+      "type": "end",
+      "variables": [
+        "audit_receipt",
+        "blocked_qa_status",
+        "evidence_ledger",
+        "execution_plan"
+      ]
+    }
+  ],
+  "visited": [
+    "domain_profile_node",
+    "stage_1_ops_planner",
+    "stage_2_researcher",
+    "stage_3_strategy",
+    "stage_4_execution",
+    "stage_5_qa",
+    "upstream_error_gate",
+    "qa_veto_gate",
+    "revision_agent",
+    "stage_5b_qa",
+    "qa_veto_gate_2",
+    "blocked_verdict",
+    "blocked_plan",
+    "blocked_receipt_node",
+    "end_node_blocked"
+  ],
+  "elapsed_seconds": 1309.37
+}

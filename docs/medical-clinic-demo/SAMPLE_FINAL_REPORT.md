@@ -1,57 +1,62 @@
 # Sample Final Report Structure
 
-Below is the expected structure produced by **Stage 7: Memory & Reporter** (maximum 1,200 words) and returned by the **End** node (`final_report` + `qa_status`).
+Below is the expected structure produced by **Stage 7: Executive Synthesizer** (maximum 1,200 words) and returned by the approved end nodes (`final_report` plus `qa_status`, `evidence_ledger`, `publication_status`, and `audit_receipt`).
 
 ---
 
 ```markdown
 # Digital Communication & Online Visibility Improvement Plan
-**Client:** General Medical Clinic — Laâyoune, Morocco  
-**Prepared by:** UNIVERSAL AI WORKFORCE — MEDICAL CLINIC EDITION  
-**QA Status:** PASS *(or FAIL — if FAIL, all marketing content is marked NOT APPROVED)*  
-**Publication Status:** DRAFT — AWAITING HUMAN APPROVAL
+**Client:** General Medical Clinic - Laayoune, Morocco
+**Prepared by:** UNIVERSAL AI WORKFORCE
+**QA Status:** PASS *(or FAIL - if FAIL, all marketing content is marked NOT APPROVED)*
+**Publication Status:** DRAFT - AWAITING HUMAN APPROVAL *(or AUTHORIZED_BY_HUMAN_OPERATOR after explicit sign-off)*
 
 ---
 
-## 1. Executive Summary & QA Status Banner
-- **Objective:** Improve local patient access to accurate clinic information and establish ethical, low-cost digital communication in Laâyoune.
-- **QA Audit Result:** `QA_STATUS: PASS` (No fabricated clinic claims, no patient data, no diagnostic/treatment advice; unverified items flagged `[NEEDS VERIFICATION]`).
-- **Research Note:** `[REQUIRES MANUALLY SUPPLIED PUBLIC URLs — Web search unavailable]` (or summary of supplied URLs).
+## QA Verdict (PASS/FAIL)
+- **QA Audit Result:** `QA_VERDICT_JSON: {"qa_pass": true}` (No fabricated clinic claims, no patient data, no diagnostic or treatment advice; unverified items flagged `[NEEDS VERIFICATION]`).
+- **Research Note:** `[REQUIRES MANUALLY SUPPLIED PUBLIC URLs - Web search unavailable]` (or summary of supplied sources).
 
-## 2. Clinic Digital Communication Strategy & Guardrails
-- **Positioning & Tone:** Trustworthy, community-oriented, bilingual (Arabic & French), clear and accessible.
+## Audit Findings & Unverified Claims
+- **Evidence Ledger (from Stage 2):** every claim listed with Source and Status (`SUPPLIED`, `NEEDS VERIFICATION`, or `REQUIRES MANUAL URL`).
+- **Open verification items:** official clinic name, address, phone number, opening hours, approved services, practitioner qualifications.
+
+## Execution Plan
+- **Positioning & Tone:** trustworthy, community-oriented, bilingual (Arabic and French), clear and accessible.
 - **Priority Low-Cost Channels:**
-  1. Google Business Profile (local search & map visibility in Laâyoune)
-  2. WhatsApp Business (structured appointment & FAQ auto-replies—no medical consultations via chat)
-  3. Clinic Website / Official Social Page (`[NEEDS VERIFICATION]`)
-- **Ethical & Privacy Guardrails:**
-  - Zero patient records or private medical information in any digital workflow.
-  - No diagnoses, prescriptions, or personalized treatment advice online.
-  - Mandatory human sign-off by clinic leadership before publishing.
+  1. Google Business Profile (local search and map visibility in Laayoune)
+  2. WhatsApp Business (structured appointment and FAQ auto-replies, no medical consultations via chat)
+  3. Clinic Website or Official Social Page (`[NEEDS VERIFICATION]`)
+- **Week 1 - Foundation & Verification:** verify address, phone, opening hours (`[NEEDS VERIFICATION]`) and claim or update Google Business Profile.
+- **Week 2 - Communication Setup:** configure bilingual Arabic/French FAQ and appointment-booking instructions on WhatsApp Business.
+- **Week 3 - Content Launch (Post-Approval):** publish approved preventive-health and clinic-orientation posts.
+- **Week 4 - Review & Refine:** audit message response times and update FAQs based on common non-medical inquiries.
+- **30-Day Content Themes:** preventive seasonal health awareness, appointment preparation tips, vaccination and check-up reminders (`[NEEDS VERIFICATION]`), bilingual clinic navigation info.
+- **Measurable KPIs & Governance:** Google Business Profile views, direction requests and call clicks (aggregate platform metrics only, no patient tracking); average inquiry response time; monthly review by clinic manager; 100 percent human approval before publication.
+- **Draft Social Media Posts:** three sample posts labeled `DRAFT - AWAITING HUMAN APPROVAL` (or `NOT APPROVED - QA FAILED` when the verdict is false), each using `[NEEDS VERIFICATION]` placeholders. Distribution: 2 to 3 posts per week on the primary local channel, cross-linked from Google Business Profile.
 
-## 3. Implementation Roadmap & 30-Day Content Overview
-- **Week 1 — Foundation & Verification:** Verify clinic address, phone, opening hours (`[NEEDS VERIFICATION]`), and claim/update Google Business Profile.
-- **Week 2 — Patient Communication Setup:** Configure bilingual Arabic/French FAQ & appointment-booking instructions on WhatsApp Business.
-- **Week 3 — Content Launch (Post-Approval):** Publish approved preventive-health and clinic-orientation posts.
-- **Week 4 — Review & Refine:** Audit message response times and update FAQs based on common non-medical inquiries.
-- **30-Day Content Themes:** Preventive seasonal health awareness, appointment preparation tips, vaccination/check-up reminders (`[NEEDS VERIFICATION]`), and bilingual clinic navigation info.
-
-## 4. Measurable KPIs & Governance
-- **Visibility KPIs:** Google Business Profile views, direction requests, and website/call clicks (aggregate platform metrics only—no patient tracking).
-- **Communication KPIs:** Average inquiry response time during clinic hours; reduction in repetitive phone questions.
-- **Governance:** Monthly review by clinic manager; 100% human approval prior to publication.
-
-## 5. Draft Social Media Posts & Distribution Plan
-> **Status:** `DRAFT — AWAITING HUMAN APPROVAL` *(or `NOT APPROVED — QA FAILED` if Stage 5 returned FAIL)*
-
-- **Post 1 (Clinic Orientation & Appointment Etiquette):** Bilingual Arabic/French post explaining how to book a visit, with `[NEEDS VERIFICATION]` placeholders for phone number, address, and opening hours.
-- **Post 2 (Preventive Health Awareness):** General seasonal wellness & hydration/hygiene reminder with explicit disclaimer: *"For personal medical advice, please consult a qualified physician."*
-- **Post 3 (Patient FAQ & Accessibility):** Clear guide on what documents to bring to a general consultation (`[NEEDS VERIFICATION]`).
-- **Distribution Recommendation:** 2–3 posts per week on the clinic's primary local channel (e.g., Facebook/Instagram), cross-linked from Google Business Profile.
-
-## 6. Verification Checklist (Action Items for Clinic Management)
+## Human-in-the-Loop Approval Checklist
 - [ ] Confirm official clinic name, address, phone number, and opening hours (`[NEEDS VERIFICATION]`).
-- [ ] Confirm list of approved general medical services & practitioner qualifications (`[NEEDS VERIFICATION]`).
-- [ ] Supply verified public URLs for future workflow runs if deeper online presence audit is desired.
+- [ ] Confirm list of approved general medical services and practitioner qualifications (`[NEEDS VERIFICATION]`).
+- [ ] Supply verified public URLs for future workflow runs if a deeper online presence audit is desired.
 - [ ] Review and sign off on all 3 draft social media posts before publishing.
+```
+
+---
+
+## Audit receipt (returned by the end node, not written by the model)
+
+```json
+{
+  "workflow": "universal-ai-workforce",
+  "version": "2.1.0",
+  "path": "approved",
+  "domain_profile": "Healthcare Clinic",
+  "qa_pass": true,
+  "human_approval_declared": false,
+  "publication_status": "DRAFT - AWAITING HUMAN APPROVAL",
+  "needs_verification_markers": 2,
+  "manual_url_markers": 1,
+  "report_written": true
+}
 ```

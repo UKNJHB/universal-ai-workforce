@@ -1,0 +1,121 @@
+{
+  "scenario": "4 first QA fails, re-review fails, blocked",
+  "end_node": "end_node_blocked",
+  "path": "blocked",
+  "publication_status": null,
+  "blocked_by": "qa_veto_gate_2",
+  "domain_profile": "Healthcare Clinic",
+  "visited": [
+    "domain_profile_node",
+    "stage_1_ops_planner",
+    "stage_2_researcher",
+    "stage_3_strategy",
+    "stage_4_execution",
+    "stage_5_qa",
+    "upstream_error_gate",
+    "qa_veto_gate",
+    "revision_agent",
+    "stage_5b_qa",
+    "qa_veto_gate_2",
+    "blocked_verdict",
+    "blocked_plan",
+    "blocked_receipt_node",
+    "end_node_blocked"
+  ],
+  "trace": [
+    {
+      "node": "start_node",
+      "type": "start"
+    },
+    {
+      "node": "domain_profile_node",
+      "type": "code",
+      "outputs": [
+        "profile_guardrails"
+      ]
+    },
+    {
+      "node": "stage_1_ops_planner",
+      "type": "llm",
+      "chars": 429
+    },
+    {
+      "node": "stage_2_researcher",
+      "type": "llm",
+      "chars": 508
+    },
+    {
+      "node": "stage_3_strategy",
+      "type": "llm",
+      "chars": 314
+    },
+    {
+      "node": "stage_4_execution",
+      "type": "llm",
+      "chars": 298
+    },
+    {
+      "node": "stage_5_qa",
+      "type": "llm",
+      "chars": 178
+    },
+    {
+      "node": "upstream_error_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "qa_veto_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "revision_agent",
+      "type": "llm",
+      "chars": 341
+    },
+    {
+      "node": "stage_5b_qa",
+      "type": "llm",
+      "chars": 133
+    },
+    {
+      "node": "qa_veto_gate_2",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "blocked_verdict",
+      "type": "variable-aggregator",
+      "chars": 133
+    },
+    {
+      "node": "blocked_plan",
+      "type": "variable-aggregator",
+      "chars": 341
+    },
+    {
+      "node": "blocked_receipt_node",
+      "type": "code",
+      "outputs": [
+        "audit_receipt"
+      ]
+    },
+    {
+      "node": "end_node_blocked",
+      "type": "end",
+      "variables": [
+        "audit_receipt",
+        "blocked_qa_status",
+        "evidence_ledger",
+        "execution_plan"
+      ]
+    }
+  ],
+  "outputs": {
+    "blocked_qa_status": "QA_VERDICT_JSON: {\"qa_pass\": false}\nFINDINGS: revised plan still missing verified support for one claim.\nAPPROVED_PLAN_SUMMARY: none.",
+    "execution_plan": "1. 4-Week Roadmap: W1 verify facts, W2 set up channels, W3 publish approved posts, W4 review.\n2. 30-Day Calendar: weekly themes using [NEEDS VERIFICATION] placeholders only.\n3. Communication Improvements: FAQ template, bilingual signs.\n4. KPIs: aggregate views and response time, no individual tracking. Revised to remove fabricated pricing.",
+    "evidence_ledger": "1. Public Online Presence: [REQUIRES MANUALLY SUPPLIED PUBLIC URLs - Web search unavailable]\n2. Low-Cost Tools: Google Business Profile, WhatsApp Business, simple static site.\n3. Comparable Projects: [NEEDS VERIFICATION]\n4. Communication Best Practices: local language accessibility, clear contact info, ethical disclaimers.\nEVIDENCE LEDGER:\n| Claim | Source | Status |\n| Local search listing exists | none supplied | REQUIRES MANUAL URL |\n| Messaging channel is preferred | assumption | NEEDS VERIFICATION |",
+    "audit_receipt": "{\"workflow\": \"universal-ai-workforce\", \"version\": \"2.1.0\", \"path\": \"blocked\", \"domain_profile\": \"Healthcare Clinic\", \"qa_pass\": false, \"blocked\": true, \"blocked_by\": \"qa_veto_gate_2\", \"human_approval_declared\": false, \"needs_verification_markers\": 1, \"manual_url_markers\": 1}"
+  }
+}

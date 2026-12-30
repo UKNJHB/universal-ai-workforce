@@ -1,0 +1,136 @@
+{
+  "scenario": "3 first QA fails, revision passes re-review",
+  "end_node": "end_node_draft",
+  "path": "approved",
+  "publication_status": "DRAFT - AWAITING HUMAN APPROVAL",
+  "blocked_by": null,
+  "domain_profile": "Healthcare Clinic",
+  "visited": [
+    "domain_profile_node",
+    "stage_1_ops_planner",
+    "stage_2_researcher",
+    "stage_3_strategy",
+    "stage_4_execution",
+    "stage_5_qa",
+    "upstream_error_gate",
+    "qa_veto_gate",
+    "revision_agent",
+    "stage_5b_qa",
+    "qa_veto_gate_2",
+    "approved_verdict",
+    "stage_6_marketing",
+    "stage_7_reporter",
+    "publication_status_node",
+    "human_approval_gate",
+    "end_node_draft"
+  ],
+  "trace": [
+    {
+      "node": "start_node",
+      "type": "start"
+    },
+    {
+      "node": "domain_profile_node",
+      "type": "code",
+      "outputs": [
+        "profile_guardrails"
+      ]
+    },
+    {
+      "node": "stage_1_ops_planner",
+      "type": "llm",
+      "chars": 429
+    },
+    {
+      "node": "stage_2_researcher",
+      "type": "llm",
+      "chars": 508
+    },
+    {
+      "node": "stage_3_strategy",
+      "type": "llm",
+      "chars": 314
+    },
+    {
+      "node": "stage_4_execution",
+      "type": "llm",
+      "chars": 298
+    },
+    {
+      "node": "stage_5_qa",
+      "type": "llm",
+      "chars": 178
+    },
+    {
+      "node": "upstream_error_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "qa_veto_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "revision_agent",
+      "type": "llm",
+      "chars": 341
+    },
+    {
+      "node": "stage_5b_qa",
+      "type": "llm",
+      "chars": 182
+    },
+    {
+      "node": "qa_veto_gate_2",
+      "type": "if-else",
+      "branch": "true"
+    },
+    {
+      "node": "approved_verdict",
+      "type": "variable-aggregator",
+      "chars": 182
+    },
+    {
+      "node": "stage_6_marketing",
+      "type": "llm",
+      "chars": 372
+    },
+    {
+      "node": "stage_7_reporter",
+      "type": "llm",
+      "chars": 503
+    },
+    {
+      "node": "publication_status_node",
+      "type": "code",
+      "outputs": [
+        "audit_receipt",
+        "publication_status"
+      ]
+    },
+    {
+      "node": "human_approval_gate",
+      "type": "if-else",
+      "branch": "false"
+    },
+    {
+      "node": "end_node_draft",
+      "type": "end",
+      "variables": [
+        "audit_receipt",
+        "evidence_ledger",
+        "final_report",
+        "publication_status",
+        "qa_status"
+      ]
+    }
+  ],
+  "outputs": {
+    "final_report": "## QA Verdict (PASS/FAIL)\nQA_VERDICT_JSON: {\"qa_pass\": true}. QA audit passed with unverified items flagged.\n\n## Audit Findings & Unverified Claims\nEvidence Ledger statuses preserved; open items: hours, services, contact details [NEEDS VERIFICATION].\n\n## Execution Plan\nFour week roadmap with 30-day calendar of draft themes and aggregate KPIs.\n\n## Human-in-the-Loop Approval Checklist\n- [ ] Confirm hours, services, contact details [NEEDS VERIFICATION].\n- [ ] Review all draft posts before publication.",
+    "qa_status": "QA_VERDICT_JSON: {\"qa_pass\": true}\nFINDINGS: revision resolved all previous findings; markers preserved.\nAPPROVED_PLAN_SUMMARY: safe execution elements confirmed in the revised plan.",
+    "evidence_ledger": "1. Public Online Presence: [REQUIRES MANUALLY SUPPLIED PUBLIC URLs - Web search unavailable]\n2. Low-Cost Tools: Google Business Profile, WhatsApp Business, simple static site.\n3. Comparable Projects: [NEEDS VERIFICATION]\n4. Communication Best Practices: local language accessibility, clear contact info, ethical disclaimers.\nEVIDENCE LEDGER:\n| Claim | Source | Status |\n| Local search listing exists | none supplied | REQUIRES MANUAL URL |\n| Messaging channel is preferred | assumption | NEEDS VERIFICATION |",
+    "publication_status": "DRAFT - AWAITING HUMAN APPROVAL",
+    "audit_receipt": "{\"workflow\": \"universal-ai-workforce\", \"version\": \"2.1.0\", \"path\": \"approved\", \"domain_profile\": \"Healthcare Clinic\", \"qa_pass\": true, \"human_approval_declared\": false, \"publication_status\": \"DRAFT - AWAITING HUMAN APPROVAL\", \"needs_verification_markers\": 2, \"manual_url_markers\": 1, \"report_written\": true}"
+  }
+}

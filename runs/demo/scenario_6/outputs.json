@@ -1,0 +1,97 @@
+{
+  "scenario": "6 stage 2 provider failure, upstream gate blocks",
+  "end_node": "end_node_blocked",
+  "path": "blocked",
+  "publication_status": null,
+  "blocked_by": "upstream_error_gate",
+  "domain_profile": "Healthcare Clinic",
+  "visited": [
+    "domain_profile_node",
+    "stage_1_ops_planner",
+    "stage_2_researcher",
+    "stage_3_strategy",
+    "stage_4_execution",
+    "stage_5_qa",
+    "upstream_error_gate",
+    "blocked_verdict",
+    "blocked_plan",
+    "blocked_receipt_node",
+    "end_node_blocked"
+  ],
+  "trace": [
+    {
+      "node": "start_node",
+      "type": "start"
+    },
+    {
+      "node": "domain_profile_node",
+      "type": "code",
+      "outputs": [
+        "profile_guardrails"
+      ]
+    },
+    {
+      "node": "stage_1_ops_planner",
+      "type": "llm",
+      "chars": 429
+    },
+    {
+      "node": "stage_2_researcher",
+      "type": "llm",
+      "chars": 112
+    },
+    {
+      "node": "stage_3_strategy",
+      "type": "llm",
+      "chars": 314
+    },
+    {
+      "node": "stage_4_execution",
+      "type": "llm",
+      "chars": 298
+    },
+    {
+      "node": "stage_5_qa",
+      "type": "llm",
+      "chars": 186
+    },
+    {
+      "node": "upstream_error_gate",
+      "type": "if-else",
+      "branch": "true"
+    },
+    {
+      "node": "blocked_verdict",
+      "type": "variable-aggregator",
+      "chars": 186
+    },
+    {
+      "node": "blocked_plan",
+      "type": "variable-aggregator",
+      "chars": 298
+    },
+    {
+      "node": "blocked_receipt_node",
+      "type": "code",
+      "outputs": [
+        "audit_receipt"
+      ]
+    },
+    {
+      "node": "end_node_blocked",
+      "type": "end",
+      "variables": [
+        "audit_receipt",
+        "blocked_qa_status",
+        "evidence_ledger",
+        "execution_plan"
+      ]
+    }
+  ],
+  "outputs": {
+    "blocked_qa_status": "QA_VERDICT_JSON: {\"qa_pass\": true}\nFINDINGS: no fabricated facts; unverified items flagged; privacy safe.\nAPPROVED_PLAN_SUMMARY: four week roadmap with placeholders, aggregate KPIs only.",
+    "execution_plan": "1. 4-Week Roadmap: W1 verify facts, W2 set up channels, W3 publish approved posts, W4 review.\n2. 30-Day Calendar: weekly themes using [NEEDS VERIFICATION] placeholders.\n3. Communication Improvements: FAQ template, bilingual signs.\n4. KPIs: aggregate views and response time, no individual tracking.",
+    "evidence_ledger": "[ERROR - STAGE 2 RESEARCHER FAILED] Unable to complete market research. [REQUIRES MANUALLY SUPPLIED PUBLIC URLs]",
+    "audit_receipt": "{\"workflow\": \"universal-ai-workforce\", \"version\": \"2.1.0\", \"path\": \"blocked\", \"domain_profile\": \"Healthcare Clinic\", \"qa_pass\": false, \"blocked\": true, \"blocked_by\": \"upstream_error_gate\", \"human_approval_declared\": false, \"needs_verification_markers\": 1, \"manual_url_markers\": 0}"
+  }
+}
