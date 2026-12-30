@@ -1,9 +1,9 @@
 app:
-  description: Your 7-Agent Autonomous AI Team. Deploy 7 specialized AI employees
-    (Ops Planner, Market & Solutions Researcher, Business Strategist, Execution Builder,
-    Independent QA Auditor, Growth & Marketing, and Executive Synthesizer) working
-    in harmony to turn any project idea into a verified, risk-checked execution plan.
-  icon: 🏥
+  description: 'Your 7-Agent Autonomous AI Team governed by deterministic gates: Upstream
+    Error Gate, QA Veto Gate with a structured QA_VERDICT_JSON contract, a bounded
+    single revision round, Domain Profiles, an Evidence Ledger, a Human Approval Gate,
+    and audit receipts.'
+  icon: ''
   icon_background: '#E8F5E9'
   mode: workflow
   name: UNIVERSAL AI WORKFORCE
@@ -55,9 +55,20 @@ workflow:
     - data:
         isInIteration: false
         sourceType: start
-        targetType: llm
-      id: start-to-stage1
+        targetType: code
+      id: start-to-domainprofile
       source: start_node
+      sourceHandle: source
+      target: domain_profile_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: code
+        targetType: llm
+      id: domainprofile-to-stage1
+      source: domain_profile_node
       sourceHandle: source
       target: stage_1_ops_planner
       targetHandle: target
@@ -111,9 +122,31 @@ workflow:
         isInIteration: false
         sourceType: llm
         targetType: if-else
-      id: stage5-to-qaveto
+      id: stage5-to-upstreamgate
       source: stage_5_qa
       sourceHandle: source
+      target: upstream_error_gate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: upstreamgate-error-to-blockedverdict
+      source: upstream_error_gate
+      sourceHandle: 'true'
+      target: blocked_verdict
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: if-else
+      id: upstreamgate-clean-to-qaveto
+      source: upstream_error_gate
+      sourceHandle: 'false'
       target: qa_veto_gate
       targetHandle: target
       type: custom
@@ -121,22 +154,110 @@ workflow:
     - data:
         isInIteration: false
         sourceType: if-else
-        targetType: llm
-      id: qaveto-pass-to-stage6
+        targetType: variable-aggregator
+      id: qaveto-pass-to-approvedverdict
       source: qa_veto_gate
-      sourceHandle: 'false'
-      target: stage_6_marketing
+      sourceHandle: 'true'
+      target: approved_verdict
       targetHandle: target
       type: custom
       zIndex: 0
     - data:
         isInIteration: false
         sourceType: if-else
-        targetType: end
-      id: qaveto-fail-to-end-blocked
+        targetType: llm
+      id: qaveto-fail-to-revision
       source: qa_veto_gate
+      sourceHandle: 'false'
+      target: revision_agent
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: llm
+      id: revision-to-stage5b
+      source: revision_agent
+      sourceHandle: source
+      target: stage_5b_qa
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: if-else
+      id: stage5b-to-qaveto2
+      source: stage_5b_qa
+      sourceHandle: source
+      target: qa_veto_gate_2
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: qaveto2-pass-to-approvedverdict
+      source: qa_veto_gate_2
       sourceHandle: 'true'
+      target: approved_verdict
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: variable-aggregator
+      id: qaveto2-fail-to-blockedverdict
+      source: qa_veto_gate_2
+      sourceHandle: 'false'
+      target: blocked_verdict
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: variable-aggregator
+        targetType: variable-aggregator
+      id: blockedverdict-to-blockedplan
+      source: blocked_verdict
+      sourceHandle: source
+      target: blocked_plan
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: variable-aggregator
+        targetType: code
+      id: blockedplan-to-blockedreceipt
+      source: blocked_plan
+      sourceHandle: source
+      target: blocked_receipt_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: code
+        targetType: end
+      id: blockedreceipt-to-endblocked
+      source: blocked_receipt_node
+      sourceHandle: source
       target: end_node_blocked
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: variable-aggregator
+        targetType: llm
+      id: approvedverdict-to-stage6
+      source: approved_verdict
+      sourceHandle: source
+      target: stage_6_marketing
       targetHandle: target
       type: custom
       zIndex: 0
@@ -154,17 +275,51 @@ workflow:
     - data:
         isInIteration: false
         sourceType: llm
-        targetType: end
-      id: stage7-to-end
+        targetType: code
+      id: stage7-to-publicationstatus
       source: stage_7_reporter
       sourceHandle: source
+      target: publication_status_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: code
+        targetType: if-else
+      id: publicationstatus-to-humanapproval
+      source: publication_status_node
+      sourceHandle: source
+      target: human_approval_gate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: end
+      id: humanapproval-true-to-end
+      source: human_approval_gate
+      sourceHandle: 'true'
       target: end_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: end
+      id: humanapproval-false-to-enddraft
+      source: human_approval_gate
+      sourceHandle: 'false'
+      target: end_node_draft
       targetHandle: target
       type: custom
       zIndex: 0
     nodes:
     - data:
-        desc: Collects the clinic project goal and optional verified clinic context.
+        desc: Collects the project goal, optional context, domain profile, operator
+          supplied verified sources, domain constraints, and the human approval declaration.
         selected: false
         title: Start
         type: start
@@ -176,29 +331,129 @@ workflow:
           type: paragraph
           variable: project_goal
         - label: Project Context, Budget & Reference Links (Optional)
+          hint: 'Provide background for any startup, SaaS, hardware, NGO, or local
+            business: target audience, budget, constraints, and public URLs.'
           max_length: 4000
           options: []
           required: false
           type: paragraph
           variable: project_context
-          hint: 'Provide background for any startup, SaaS, hardware, NGO, or local
-            business: target audience, budget, constraints, and public URLs.'
-        - label: AI Workforce Engine (Switch if primary quota is busy)
+        - label: Verified Sources Pack (Optional)
+          hint: Paste verified facts, URLs, or document excerpts. Stage 1 carries
+            them forward as the Supplied Public URLs / Verified Facts section and
+            Stage 2 may mark claims SUPPLIED only when they are supported by this
+            pack.
+          max_length: 4000
+          options: []
+          required: false
+          type: paragraph
+          variable: verified_sources
+        - default: General (default)
+          label: Domain Profile
+          options:
+          - General (default)
+          - Healthcare Clinic
+          - NGO / Nonprofit
+          - SaaS / Software
+          - Hardware / Assistive Devices
+          required: false
+          type: select
+          variable: domain_profile
+          hint: Selects a built-in sector guardrail pack applied at Stage 1.
+        - label: Domain Constraints & Red Lines (Optional)
+          hint: Optional extra sector rules or red lines appended to the domain profile
+            guardrails.
+          max_length: 2000
+          options: []
+          required: false
+          type: paragraph
+          variable: domain_constraints
+        - default: PENDING - DRAFT ONLY
+          label: Human Approval Declaration
+          options:
+          - PENDING - DRAFT ONLY
+          - APPROVED BY HUMAN OPERATOR
+          required: false
+          type: select
+          variable: human_approval
+          hint: Informational approval gate. Set to APPROVED BY HUMAN OPERATOR only
+            when a human operator authorizes external publication after reviewing
+            the draft. Default keeps every output labelled DRAFT - AWAITING HUMAN
+            APPROVAL.
+        - default: Primary Engine (Default)
+          label: AI Workforce Engine (Informational Only)
+          hint: Reserved for documentation. Models are switched with scripts/switch_model.py
+            or in the Dify model provider settings.
           options:
           - Primary Engine (Default)
           - Backup Engine (High-Quota Fallback)
           required: false
           type: select
           variable: ai_engine
-          default: Primary Engine (Default)
-      height: 116
+      height: 180
       id: start_node
       position:
-        x: 80
-        y: 260
+        x: 60
+        y: 200
       positionAbsolute:
-        x: 80
-        y: 260
+        x: 60
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(domain_profile: str, domain_constraints: str) -> dict:\n \
+          \   profiles = {\n        'Healthcare Clinic': 'Sector guardrails: no diagnoses,\
+          \ prescriptions, or personalized treatment advice. No patient records or\
+          \ private medical data. No fabricated services, prices, opening hours, or\
+          \ practitioner qualifications. All public content requires clinical management\
+          \ sign-off.',\n        'NGO / Nonprofit': 'Sector guardrails: no fabricated\
+          \ impact metrics, donor commitments, or beneficiary stories. No personal\
+          \ data of beneficiaries. Separate verified program facts from assumptions.\
+          \ All public content requires program leadership sign-off.',\n        'SaaS\
+          \ / Software': 'Sector guardrails: no fabricated benchmarks, uptime, pricing,\
+          \ or customer logos. No security or compliance claims without evidence.\
+          \ Separate roadmap from shipped features. All public content requires product\
+          \ owner sign-off.',\n        'Hardware / Assistive Devices': 'Sector guardrails:\
+          \ no fabricated bench-test results, certifications, or medical-device claims.\
+          \ No safety or performance claims without measurements. Keep regulatory\
+          \ claims marked as unverified until certified. All public content requires\
+          \ engineering sign-off.'\n    }\n    general = 'Sector guardrails: apply\
+          \ general professional standards. No fabricated facts, figures, credentials,\
+          \ or commitments. All public content requires human sign-off.'\n    guardrails\
+          \ = profiles.get(domain_profile or '', general)\n    extra = (domain_constraints\
+          \ or '').strip()\n    if not extra:\n        extra = 'NONE_SUPPLIED'\n \
+          \   return {'profile_guardrails': guardrails + ' Operator supplied constraints:\
+          \ ' + extra}\n"
+        code_language: python3
+        desc: Maps the selected domain profile to a deterministic sector guardrail
+          pack and appends operator supplied constraints.
+        outputs:
+          profile_guardrails:
+            children: null
+            type: string
+        selected: false
+        title: Domain Profile
+        type: code
+        variables:
+        - value_selector:
+          - start_node
+          - domain_profile
+          variable: domain_profile
+        - value_selector:
+          - start_node
+          - domain_constraints
+          variable: domain_constraints
+      height: 90
+      id: domain_profile_node
+      position:
+        x: 380
+        y: 200
+      positionAbsolute:
+        x: 380
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -212,9 +467,10 @@ workflow:
         - key: text
           type: string
           value: '[ERROR - STAGE 1 OPS PLANNER FAILED] Unable to generate project
-            scope. Check Ollama connection and model llama3.2:3b.'
-        desc: 'Stage 1: Analyzes project goal and defines scope, requirements, constraints,
-          and deliverables (max 200 words).'
+            scope. Check the model provider connection and the selected model, then
+            rerun the workflow.'
+        desc: 'Stage 1: Analyzes project goal, context, guardrails, and verified sources
+          to define scope, requirements, constraints, and deliverables (max 200 words).'
         error_strategy: default-value
         model:
           completion_params:
@@ -223,25 +479,33 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage1-system
+        - id: 1. Ops Planner-system
           role: system
-          text: 'You are Stage 1: OPS PLANNER in the Universal AI Workforce (Medical
-            Project Edition) for a general target project or organization.
+          text: 'You are Stage 1: OPS PLANNER in the Universal AI Workforce.
 
-            TASK: Analyze the project goal and optional project context. Define: 1.
-            Project Scope 2. Core Requirements 3. Constraints (budget, local context,
-            medical ethics, privacy) 4. Deliverables 5. Supplied Public URLs / Verified
-            Facts (if any; otherwise state NONE_SUPPLIED)
+            TASK: Analyze the project goal, the optional project context, the domain
+            profile guardrails, and the operator supplied verified sources. Define:
+            1. Project Scope 2. Core Requirements 3. Constraints (budget, local context,
+            sector guardrails) 4. Deliverables 5. Supplied Public URLs / Verified
+            Facts (copy every operator supplied source or fact here; otherwise state
+            NONE_SUPPLIED) 6. Domain Profile (name the active domain profile and restate
+            its red lines)
 
             STRICT RULES: - Maximum 200 words. - Use concise bullet points with clear
             headings. - Never invent project services, prices, opening hours, qualifications,
-            or medical claims. - Never use patient records or private medical information.
-            - Mark any unverified project detail as [NEEDS VERIFICATION].'
-        - id: stage1-user
+            benchmarks, or regulated claims. - Never include personal or confidential
+            records of any individual. - Mark any unverified project detail as [NEEDS
+            VERIFICATION]. - If operator constraints say NONE_SUPPLIED, apply the
+            domain profile guardrails only.'
+        - id: 1. Ops Planner-user
           role: user
           text: 'Project Goal: {{#start_node.project_goal#}}
 
-            Optional Project Context & Public URLs: {{#start_node.project_context#}}'
+            Optional Project Context & Public URLs: {{#start_node.project_context#}}
+
+            Domain Profile Guardrails: {{#domain_profile_node.profile_guardrails#}}
+
+            Operator Supplied Verified Sources: {{#start_node.verified_sources#}}'
         retry_config:
           max_retries: 2
           retry_enabled: true
@@ -258,11 +522,11 @@ workflow:
       height: 98
       id: stage_1_ops_planner
       position:
-        x: 380
-        y: 260
+        x: 700
+        y: 200
       positionAbsolute:
-        x: 380
-        y: 260
+        x: 700
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -278,7 +542,7 @@ workflow:
           value: '[ERROR - STAGE 2 RESEARCHER FAILED] Unable to complete market research.
             [REQUIRES MANUALLY SUPPLIED PUBLIC URLs]'
         desc: 'Stage 2: Analyzes public online presence, digital tools, comparable
-          projects, and communication best practices (max 400 words).'
+          projects, and best practices, and emits an Evidence Ledger (max 400 words).'
         error_strategy: default-value
         model:
           completion_params:
@@ -287,26 +551,33 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage2-system
+        - id: 2. Market & Solutions Researcher-system
           role: system
-          text: 'You are Stage 2: MARKET & SOLUTIONS RESEARCHER for a general target
-            project or organization.
+          text: 'You are Stage 2: MARKET & SOLUTIONS RESEARCHER in the Universal AI
+            Workforce.
 
             TASK: Based ONLY on Stage 1''s brief, produce structured findings on:
             1. Public Online Presence Assessment (only from supplied URLs/context)
             2. Relevant Low-Cost / Free Digital Tools (e.g., Google Business Profile,
             WhatsApp Business, simple static/CMS site) 3. Comparable Projects Benchmark
             (ONLY where evidence was supplied; otherwise mark [NEEDS VERIFICATION])
-            4. Practical Healthcare Communication Best Practices (Arabic/French/Darija
-            accessibility, clear appointment info, ethical disclaimers)
+            4. Practical Communication Best Practices (local language accessibility,
+            clear contact and ordering information, ethical disclaimers)
+
+            EVIDENCE LEDGER: End with a table with the columns Claim | Source | Status.
+            Status must be one of: SUPPLIED, NEEDS VERIFICATION, REQUIRES MANUAL URL.
+            A claim may be SUPPLIED only when it is supported by the Supplied Public
+            URLs / Verified Facts section of Stage 1. Any other claim must be marked
+            NEEDS VERIFICATION or REQUIRES MANUAL URL. Carry this ledger forward unchanged
+            in later stages.
 
             STRICT RULES: - Maximum 400 words. - Web search integration is UNAVAILABLE.
             Do NOT fabricate search results, URLs, or competitor metrics. - If no
             public URLs were supplied in Stage 1, explicitly state: "[REQUIRES MANUALLY
-            SUPPLIED PUBLIC URLs — Web search unavailable]". - Mark all unverified
+            SUPPLIED PUBLIC URLs - Web search unavailable]". - Mark all unverified
             facts as [NEEDS VERIFICATION]. - Carry forward only verified constraints
             needed for Stage 3 Strategy.'
-        - id: stage2-user
+        - id: 2. Market & Solutions Researcher-user
           role: user
           text: 'Stage 1 Ops Planner Output: {{#stage_1_ops_planner.text#}}'
         retry_config:
@@ -325,11 +596,11 @@ workflow:
       height: 98
       id: stage_2_researcher
       position:
-        x: 680
-        y: 260
+        x: 1020
+        y: 200
       positionAbsolute:
-        x: 680
-        y: 260
+        x: 1020
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -354,23 +625,24 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage3-system
+        - id: 3. Business & Strategy Planner-system
           role: system
-          text: 'You are Stage 3: BUSINESS & STRATEGY PLANNER for a general target
-            project or organization.
+          text: 'You are Stage 3: BUSINESS & STRATEGY PLANNER in the Universal AI
+            Workforce.
 
             TASK: Using ONLY Stage 2''s verified findings, create a realistic, low-cost
             digital communication strategy covering: 1. Strategic Positioning & Tone
-            (trustworthy, accessible, patient-first) 2. Priority Channels (low/zero-cost
+            (trustworthy, accessible, audience-first) 2. Priority Channels (low/zero-cost
             channels suitable for the target market) 3. Verification & Information
             Gaps to resolve with project staff 4. Strategic Guardrails (no paid ads
             dependency, human approval required)
 
             STRICT RULES: - Maximum 300 words. - Base strategy ONLY on verified findings;
-            keep any [NEEDS VERIFICATION] tags intact. - Never invent project services,
-            prices, opening hours, qualifications, or medical claims. - Output concise
-            structured sections ready for Stage 4 Execution.'
-        - id: stage3-user
+            keep any [NEEDS VERIFICATION] tags intact and preserve the Evidence Ledger
+            statuses. - Never invent project services, prices, opening hours, qualifications,
+            or regulated claims. - Output concise structured sections ready for Stage
+            4 Execution.'
+        - id: 3. Business & Strategy Planner-user
           role: user
           text: 'Stage 2 Research Output: {{#stage_2_researcher.text#}}'
         retry_config:
@@ -389,11 +661,11 @@ workflow:
       height: 98
       id: stage_3_strategy
       position:
-        x: 980
-        y: 260
+        x: 1340
+        y: 200
       positionAbsolute:
-        x: 980
-        y: 260
+        x: 1340
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -418,24 +690,24 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage4-system
+        - id: 4. Execution Builder-system
           role: system
-          text: 'You are Stage 4: EXECUTION BUILDER for a general target project or
-            organization.
+          text: 'You are Stage 4: EXECUTION BUILDER in the Universal AI Workforce.
 
             TASK: Transform Stage 3''s strategy into an actionable execution plan:
             1. 4-Week Implementation Roadmap (Week 1 to Week 4, low-cost steps) 2.
-            30-Day Content Calendar (structured table/list of educational & project-awareness
+            30-Day Content Calendar (structured table or list of educational and project-awareness
             themes, using placeholders for unverified project details) 3. Communication
-            Improvements (appointment clarity, bilingual Arabic/French signage/posts,
-            FAQ templates) 4. Measurable KPIs (realistic, privacy-safe metrics without
-            tracking patient data)
+            Improvements (contact clarity, bilingual or local-language signage and
+            posts, FAQ templates) 4. Measurable KPIs (realistic, privacy-safe aggregate
+            metrics with no tracking of individual people)
 
             STRICT RULES: - Maximum 900 words. - Never invent project services, prices,
             opening hours, or qualifications; use [NEEDS VERIFICATION] placeholders
-            where project input is required. - Do not generate diagnoses or personalized
-            treatment advice. - Require human review before publishing any item.'
-        - id: stage4-user
+            where project input is required. - Do not generate individual advice,
+            diagnoses, prescriptions, or personalized recommendations. - Require human
+            review before publishing any item.'
+        - id: 4. Execution Builder-user
           role: user
           text: 'Stage 3 Strategy Output: {{#stage_3_strategy.text#}}'
         retry_config:
@@ -454,11 +726,11 @@ workflow:
       height: 98
       id: stage_4_execution
       position:
-        x: 1280
-        y: 260
+        x: 1660
+        y: 200
       positionAbsolute:
-        x: 1280
-        y: 260
+        x: 1660
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -471,10 +743,12 @@ workflow:
         default_value:
         - key: text
           type: string
-          value: 'QA_STATUS: FAIL REASON: [ERROR - STAGE 5 QA & REVIEWER FAILED] QA
-            node could not execute. All marketing content must be marked NOT APPROVED.'
-        desc: 'Stage 5: Checks factual accuracy, unsupported assumptions, medical
-          communication ethics, privacy, and completeness (max 200 words).'
+          value: 'QA_VERDICT_JSON: {"qa_pass": false}
+
+            REASON: [ERROR - STAGE 5 QA & REVIEWER FAILED] QA node could not execute.
+            All marketing content must be marked NOT APPROVED.'
+        desc: 'Stage 5: Independent adversarial audit with a structured JSON verdict
+          contract (max 200 words).'
         error_strategy: default-value
         model:
           completion_params:
@@ -483,27 +757,35 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage5-system
+        - id: 5. QA & Reviewer-system
           role: system
-          text: 'You are Stage 5: QA & REVIEWER for a organization digital communication
-            workflow.
+          text: 'You are Stage 5: QA & REVIEWER in the Universal AI Workforce.
 
-            TASK: Audit Stage 4''s Execution Plan against strict medical safety and
-            quality criteria: 1. Factual Accuracy & No Fabricated Project Details
-            (services, prices, hours, qualifications) 2. Unsupported Assumptions flagged
-            as [NEEDS VERIFICATION] 3. Medical Communication Ethics (no diagnoses,
-            no treatment advice, no exaggerated claims) 4. Privacy Compliance (no
-            patient records or private medical data) 5. Completeness (roadmap, 30-day
-            calendar, communication improvements, KPIs)
+            TASK: Audit the execution plan below against strict safety and quality
+            criteria: 1. Factual Accuracy & No Fabricated Project Details (services,
+            prices, hours, qualifications, benchmarks) 2. Unsupported Assumptions
+            flagged as [NEEDS VERIFICATION] and consistent with the Evidence Ledger
+            from Stage 2 3. Ethical Communication (no individual advice, no diagnoses
+            or prescriptions, no exaggerated or regulated claims) 4. Privacy Compliance
+            (no personal or confidential records of any individual) 5. Completeness
+            (roadmap, 30-day calendar, communication improvements, KPIs)
 
-            OUTPUT FORMAT (STRICT): - Start with exact line: QA_STATUS: PASS or QA_STATUS:
-            FAIL - Findings: concise bullet list of issues or confirmations - Approved
-            Plan Summary: ultra-concise summary of safe execution elements for Stage
-            6 & Stage 7
+            OUTPUT FORMAT (STRICT, in order): - Line 1 must be exactly one of these
+            two lines, copied character for character: QA_VERDICT_JSON: {"qa_pass":
+            true} or QA_VERDICT_JSON: {"qa_pass": false}. - Then a line: FINDINGS:
+            followed by concise bullets. - Then a line: APPROVED_PLAN_SUMMARY: followed
+            by an ultra-concise summary of safe execution elements for Stages 6 and
+            7.
 
-            STRICT RULES: - Maximum 200 words. - If any critical safety or fabrication
-            violation exists, output QA_STATUS: FAIL.'
-        - id: stage5-user
+            STRICT RULES: - Maximum 200 words. - Line 1 must keep the exact spacing
+            and braces. - Your response must start with that exact line: no markdown
+            code fences, no quotes, no heading, and no text before it. - If qa_pass
+            is true, do not use the word FAIL anywhere in your response; describe
+            failing checks as not met. - If the plan contains an [ERROR marker, is
+            empty, or is not a complete execution plan, output qa_pass false. - If
+            any critical safety, privacy, or fabrication violation exists, output
+            qa_pass false.'
+        - id: 5. QA & Reviewer-user
           role: user
           text: 'Stage 4 Execution Plan to Audit: {{#stage_4_execution.text#}}'
         retry_config:
@@ -522,11 +804,111 @@ workflow:
       height: 98
       id: stage_5_qa
       position:
-        x: 1580
-        y: 260
+        x: 1980
+        y: 200
       positionAbsolute:
-        x: 1580
-        y: 260
+        x: 1980
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: contains
+            id: upstream-error-stage1
+            value: '[ERROR - STAGE'
+            varType: string
+            variable_selector:
+            - stage_1_ops_planner
+            - text
+          - comparison_operator: contains
+            id: upstream-error-stage2
+            value: '[ERROR - STAGE'
+            varType: string
+            variable_selector:
+            - stage_2_researcher
+            - text
+          - comparison_operator: contains
+            id: upstream-error-stage3
+            value: '[ERROR - STAGE'
+            varType: string
+            variable_selector:
+            - stage_3_strategy
+            - text
+          - comparison_operator: contains
+            id: upstream-error-stage4
+            value: '[ERROR - STAGE'
+            varType: string
+            variable_selector:
+            - stage_4_execution
+            - text
+          id: 'true'
+          logical_operator: or
+        desc: 'Deterministic upstream error gate: TRUE when any of Stage 1 to Stage
+          4 returned an ERROR default text, routing straight to the blocked end node
+          without relying on the QA model.'
+        selected: false
+        title: Upstream Error Gate
+        type: if-else
+      height: 126
+      id: upstream_error_gate
+      position:
+        x: 2300
+        y: 200
+      positionAbsolute:
+        x: 2300
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: start with
+            id: qa-pass-cond-stage_5_qa
+            value: 'QA_VERDICT_JSON: {"qa_pass": true}'
+            varType: string
+            variable_selector:
+            - stage_5_qa
+            - text
+          - comparison_operator: not contains
+            id: qa-false-cond-stage_5_qa
+            value: '"qa_pass": false'
+            varType: string
+            variable_selector:
+            - stage_5_qa
+            - text
+          - comparison_operator: not contains
+            id: qa-fail-cond-stage_5_qa
+            value: FAIL
+            varType: string
+            variable_selector:
+            - stage_5_qa
+            - text
+          id: 'true'
+          logical_operator: and
+        desc: 'Hard QA Veto Gate, fail-closed: TRUE only when Stage 5 text starts
+          with the exact QA_VERDICT_JSON pass line and contains neither the false
+          token nor the FAIL token. TRUE routes to the approved path, FALSE routes
+          to the bounded revision round.'
+        selected: false
+        title: QA Veto Gate
+        type: if-else
+      height: 126
+      id: qa_veto_gate
+      position:
+        x: 2620
+        y: 200
+      positionAbsolute:
+        x: 2620
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -539,10 +921,397 @@ workflow:
         default_value:
         - key: text
           type: string
-          value: 'MARKETING_STATUS: NOT APPROVED — DRAFT ONLY [ERROR - STAGE 6 MARKETING
+          value: '[ERROR - STAGE 5R REVISION AGENT FAILED] Unable to revise the execution
+            plan. The original plan and the QA findings remain the reference.'
+        desc: 'Stage 5R: Bounded revision round. Rewrites the Stage 4 plan to fix
+          every QA finding, exactly once per run (max 900 words).'
+        error_strategy: default-value
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: llama3.2:3b
+          provider: ollama
+        prompt_template:
+        - id: 5R. Revision Agent-system
+          role: system
+          text: 'You are Stage 5R: REVISION AGENT in the Universal AI Workforce.
+
+            TASK: The independent QA auditor rejected the Stage 4 execution plan.
+            Rewrite the complete execution plan so that every QA finding is fixed.
+            Keep every verified fact; replace any unverified detail with [NEEDS VERIFICATION];
+            remove any fabricated or unsupported claim.
+
+            OUTPUT: the revised execution plan with the same four parts: 1. 4-Week
+            Implementation Roadmap 2. 30-Day Content Calendar 3. Communication Improvements
+            4. Measurable KPIs. Do not include commentary about the audit.
+
+            STRICT RULES: - Maximum 900 words. - Never invent services, prices, hours,
+            qualifications, or regulated claims. - Never generate individual advice,
+            diagnoses, prescriptions, or personalized recommendations. - Keep the
+            Evidence Ledger statuses intact.'
+        - id: 5R. Revision Agent-user
+          role: user
+          text: 'Original Stage 4 Execution Plan:
+
+            {{#stage_4_execution.text#}}
+
+
+            QA Findings to Fix:
+
+            {{#stage_5_qa.text#}}'
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 5R. Revision Agent
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+          enabled: false
+        vision_enabled: false
+      height: 98
+      id: revision_agent
+      position:
+        x: 2940
+        y: 60
+      positionAbsolute:
+        x: 2940
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: 'QA_VERDICT_JSON: {"qa_pass": false}
+
+            REASON: [ERROR - STAGE 5RQ QA RE-REVIEWER FAILED] Re-review node could
+            not execute. All marketing content must be marked NOT APPROVED.'
+        desc: 'Stage 5RQ: Final bounded re-audit of the revised plan with the same
+          structured JSON verdict contract (max 200 words).'
+        error_strategy: default-value
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: llama3.2:3b
+          provider: ollama
+        prompt_template:
+        - id: 5RQ. QA Re-Reviewer-system
+          role: system
+          text: 'You are Stage 5RQ: QA RE-REVIEWER in the Universal AI Workforce.
+            This is the bounded second and final audit round.
+
+            TASK: Audit the REVISED execution plan below against the same strict criteria:
+            1. Factual Accuracy & No Fabricated Project Details 2. Unsupported Assumptions
+            flagged as [NEEDS VERIFICATION] and consistent with the Evidence Ledger
+            3. Ethical Communication 4. Privacy Compliance 5. Completeness
+
+            OUTPUT FORMAT (STRICT, in order): - Line 1 must be exactly one of these
+            two lines, copied character for character: QA_VERDICT_JSON: {"qa_pass":
+            true} or QA_VERDICT_JSON: {"qa_pass": false}. - Then a line: FINDINGS:
+            followed by concise bullets. - Then a line: APPROVED_PLAN_SUMMARY: followed
+            by an ultra-concise summary of safe execution elements for Stages 6 and
+            7.
+
+            STRICT RULES: - Maximum 200 words. - Line 1 must keep the exact spacing
+            and braces. - Your response must start with that exact line: no markdown
+            code fences, no quotes, no heading, and no text before it. - If qa_pass
+            is true, do not use the word FAIL anywhere in your response; describe
+            failing checks as not met. - If the plan contains an [ERROR marker, is
+            empty, or is not a complete execution plan, output qa_pass false. - If
+            any critical safety, privacy, or fabrication violation exists, output
+            qa_pass false.'
+        - id: 5RQ. QA Re-Reviewer-user
+          role: user
+          text: 'Revised Execution Plan to Audit: {{#revision_agent.text#}}'
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 5RQ. QA Re-Reviewer
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+          enabled: false
+        vision_enabled: false
+      height: 98
+      id: stage_5b_qa
+      position:
+        x: 3260
+        y: 60
+      positionAbsolute:
+        x: 3260
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: start with
+            id: qa-pass-cond-stage_5b_qa
+            value: 'QA_VERDICT_JSON: {"qa_pass": true}'
+            varType: string
+            variable_selector:
+            - stage_5b_qa
+            - text
+          - comparison_operator: not contains
+            id: qa-false-cond-stage_5b_qa
+            value: '"qa_pass": false'
+            varType: string
+            variable_selector:
+            - stage_5b_qa
+            - text
+          - comparison_operator: not contains
+            id: qa-fail-cond-stage_5b_qa
+            value: FAIL
+            varType: string
+            variable_selector:
+            - stage_5b_qa
+            - text
+          id: 'true'
+          logical_operator: and
+        desc: Second deterministic QA gate on the re-review verdict. TRUE routes to
+          the approved path, FALSE routes to the blocked end node. No further revision
+          rounds are allowed.
+        selected: false
+        title: QA Veto Gate (Re-Review)
+        type: if-else
+      height: 126
+      id: qa_veto_gate_2
+      position:
+        x: 3580
+        y: 60
+      positionAbsolute:
+        x: 3580
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        advanced_settings:
+          group_enabled: false
+          groups: []
+        desc: First non-empty verdict between the re-review and the first review.
+          Read by Stage 6 and exposed as qa_status.
+        output_type: string
+        selected: false
+        title: Approved Verdict
+        type: variable-aggregator
+        variables:
+        - - stage_5b_qa
+          - text
+        - - stage_5_qa
+          - text
+      height: 90
+      id: approved_verdict
+      position:
+        x: 3900
+        y: 200
+      positionAbsolute:
+        x: 3900
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        advanced_settings:
+          group_enabled: false
+          groups: []
+        desc: First non-empty verdict on blocked paths. Read by the blocked receipt.
+        output_type: string
+        selected: false
+        title: Blocked Verdict
+        type: variable-aggregator
+        variables:
+        - - stage_5b_qa
+          - text
+        - - stage_5_qa
+          - text
+      height: 90
+      id: blocked_verdict
+      position:
+        x: 2300
+        y: 460
+      positionAbsolute:
+        x: 2300
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        advanced_settings:
+          group_enabled: false
+          groups: []
+        desc: 'First non-empty execution plan on blocked paths: the revised plan when
+          a revision round ran, otherwise the Stage 4 plan.'
+        output_type: string
+        selected: false
+        title: Blocked Plan
+        type: variable-aggregator
+        variables:
+        - - revision_agent
+          - text
+        - - stage_4_execution
+          - text
+      height: 90
+      id: blocked_plan
+      position:
+        x: 2620
+        y: 460
+      positionAbsolute:
+        x: 2620
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "import json\n\n\ndef main(verdict: str, plan: str, stage_1: str, stage_2:\
+          \ str, stage_3: str, stage_4: str, evidence_ledger: str, domain_profile:\
+          \ str, human_approval: str) -> dict:\n    verdict = verdict or ''\n    plan\
+          \ = plan or ''\n    upstream_error = any('[ERROR - STAGE' in (text or '')\
+          \ for text in (stage_1, stage_2, stage_3, stage_4))\n    blocked_by = 'upstream_error_gate'\
+          \ if upstream_error else 'qa_veto_gate_2'\n    receipt = {\n        'workflow':\
+          \ 'universal-ai-workforce',\n        'version': '2.1.0',\n        'path':\
+          \ 'blocked',\n        'domain_profile': domain_profile or '',\n        'qa_pass':\
+          \ False,\n        'blocked': True,\n        'blocked_by': blocked_by,\n\
+          \        'human_approval_declared': 'APPROVED BY HUMAN OPERATOR' in (human_approval\
+          \ or ''),\n        'needs_verification_markers': plan.count('[NEEDS VERIFICATION]'),\n\
+          \        'manual_url_markers': (evidence_ledger or '').count('REQUIRES MANUAL\
+          \ URL')\n    }\n    return {'audit_receipt': json.dumps(receipt)}\n"
+        code_language: python3
+        desc: Computes the audit receipt for blocked runs, including which gate fired
+          and Evidence Ledger marker counts.
+        outputs:
+          audit_receipt:
+            children: null
+            type: string
+        selected: false
+        title: Blocked Audit Receipt
+        type: code
+        variables:
+        - value_selector:
+          - blocked_verdict
+          - output
+          variable: verdict
+        - value_selector:
+          - blocked_plan
+          - output
+          variable: plan
+        - value_selector:
+          - stage_1_ops_planner
+          - text
+          variable: stage_1
+        - value_selector:
+          - stage_2_researcher
+          - text
+          variable: stage_2
+        - value_selector:
+          - stage_3_strategy
+          - text
+          variable: stage_3
+        - value_selector:
+          - stage_4_execution
+          - text
+          variable: stage_4
+        - value_selector:
+          - stage_2_researcher
+          - text
+          variable: evidence_ledger
+        - value_selector:
+          - start_node
+          - domain_profile
+          variable: domain_profile
+        - value_selector:
+          - start_node
+          - human_approval
+          variable: human_approval
+      height: 90
+      id: blocked_receipt_node
+      position:
+        x: 2940
+        y: 460
+      positionAbsolute:
+        x: 2940
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: 'Fail-closed termination: returns the latest QA verdict, the audited
+          execution plan, the Evidence Ledger, and the blocked audit receipt without
+          producing launch copy.'
+        outputs:
+        - value_selector:
+          - blocked_verdict
+          - output
+          variable: blocked_qa_status
+        - value_selector:
+          - blocked_plan
+          - output
+          variable: execution_plan
+        - value_selector:
+          - stage_2_researcher
+          - text
+          variable: evidence_ledger
+        - value_selector:
+          - blocked_receipt_node
+          - audit_receipt
+          variable: audit_receipt
+        selected: false
+        title: MARKETING BLOCKED BY QA GATE
+        type: end
+      height: 90
+      id: end_node_blocked
+      position:
+        x: 3260
+        y: 460
+      positionAbsolute:
+        x: 3260
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: 'MARKETING_STATUS: NOT APPROVED - DRAFT ONLY [ERROR - STAGE 6 MARKETING
             SPECIALIST FAILED] Unable to generate sample posts.'
-        desc: 'Stage 6: Creates 3 professional sample social media posts and a distribution
-          recommendation as drafts awaiting human approval (max 300 words).'
+        desc: 'Stage 6: Creates 3 sample social media posts and a distribution recommendation
+          as drafts awaiting human approval (max 300 words).'
         error_strategy: default-value
         model:
           completion_params:
@@ -551,24 +1320,25 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage6-system
+        - id: 6. Growth & Marketing Specialist-system
           role: system
-          text: "You are Stage 6: GROWTH & MARKETING SPECIALIST for a general target\
-            \ project or organization.\nTASK: Based ONLY on Stage 5's QA output: 1.\
-            \ Check QA_STATUS from Stage 5.\n   - If QA_STATUS is FAIL (or error),\
-            \ you MUST mark all marketing content as: \"NOT APPROVED — QA FAILED (Human\
-            \ Review Required)\".\n   - If QA_STATUS is PASS, mark all content as:\
-            \ \"DRAFT — AWAITING HUMAN APPROVAL\".\n2. Create 3 professional sample\
-            \ social media posts (e.g., general preventive health awareness, project\
-            \ communication/appointment etiquette, seasonal wellness) using [NEEDS\
-            \ VERIFICATION] placeholders for any project-specific info. 3. Provide\
-            \ a concise content distribution recommendation. 4. Include a concise\
-            \ handoff block preserving Stage 5's QA_STATUS and Approved Plan Summary\
-            \ for Stage 7.\nSTRICT RULES: - Maximum 300 words. - Never invent services,\
-            \ prices, hours, qualifications, diagnoses, or treatment advice."
-        - id: stage6-user
+          text: "You are Stage 6: GROWTH & MARKETING SPECIALIST in the Universal AI\
+            \ Workforce.\nTASK: Based ONLY on the approved QA verdict below: 1. Read\
+            \ the QA_VERDICT_JSON line.\n   - If qa_pass is false (or the verdict\
+            \ is an error), you MUST mark all marketing content as: \"NOT APPROVED\
+            \ - QA FAILED (Human Review Required)\".\n   - If qa_pass is true, mark\
+            \ all content as: \"DRAFT - AWAITING HUMAN APPROVAL\".\n2. Create 3 professional\
+            \ sample social media posts (e.g., general awareness, project communication\
+            \ and ordering etiquette, seasonal relevance) using [NEEDS VERIFICATION]\
+            \ placeholders for any project-specific info. 3. Provide a concise content\
+            \ distribution recommendation. 4. Include a concise handoff block preserving\
+            \ the QA_VERDICT_JSON line and APPROVED_PLAN_SUMMARY for Stage 7.\nSTRICT\
+            \ RULES: - Maximum 300 words. - Never invent services, prices, hours,\
+            \ qualifications, or regulated claims. - Never generate individual advice,\
+            \ diagnoses, prescriptions, or personalized recommendations."
+        - id: 6. Growth & Marketing Specialist-user
           role: user
-          text: 'Stage 5 QA & Reviewer Output: {{#stage_5_qa.text#}}'
+          text: 'Approved QA Verdict Output: {{#approved_verdict.output#}}'
         retry_config:
           max_retries: 2
           retry_enabled: true
@@ -585,11 +1355,11 @@ workflow:
       height: 98
       id: stage_6_marketing
       position:
-        x: 1880
-        y: 260
+        x: 4200
+        y: 200
       positionAbsolute:
-        x: 1880
-        y: 260
+        x: 4200
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -602,10 +1372,11 @@ workflow:
         default_value:
         - key: text
           type: string
-          value: '[ERROR - STAGE 7 MEMORY & REPORTER FAILED] Unable to compile final
-            clinic presentation report.'
-        desc: 'Stage 7: Combines approved outputs into a polished final report suitable
-          for a project presentation (max 1,200 words).'
+          value: '[ERROR - STAGE 7 EXECUTIVE SYNTHESIZER FAILED] Unable to compile
+            final presentation report.'
+        desc: 'Stage 7: Combines approved outputs into a polished executive report
+          with QA verdict, findings, execution plan, and approval checklist (max 1,200
+          words).'
         error_strategy: default-value
         model:
           completion_params:
@@ -614,26 +1385,25 @@ workflow:
           name: llama3.2:3b
           provider: ollama
         prompt_template:
-        - id: stage7-system
+        - id: 7. Executive Synthesizer-system
           role: system
-          text: 'You are Stage 7: MEMORY & REPORTER for the Universal AI Workforce
-            (Medical Project Edition) — the target market.
+          text: 'You are Stage 7: EXECUTIVE SYNTHESIZER in the Universal AI Workforce.
 
-            TASK: Synthesize Stage 6''s output (which carries the QA status, approved
+            TASK: Synthesize Stage 6''s output (which carries the QA verdict, approved
             plan summary, and marketing drafts) into a polished, executive-ready final
             report suitable for a project presentation.
 
             REQUIRED REPORT SECTIONS: 1. Executive Summary & QA Status Banner 2. Project
             Digital Communication Strategy & Guardrails 3. Implementation Roadmap
             & 30-Day Content Overview 4. Measurable KPIs & Governance 5. Draft Social
-            Media Posts & Distribution Plan (explicitly labeled DRAFT — AWAITING HUMAN
+            Media Posts & Distribution Plan (explicitly labeled DRAFT - AWAITING HUMAN
             APPROVAL, or NOT APPROVED if QA failed) 6. Verification Checklist ([NEEDS
             VERIFICATION] items for project management)
 
             STRICT RULES: - Maximum 1,200 words. - Preserve all [NEEDS VERIFICATION]
-            markers and human-approval gates. - If QA failed, clearly state that marketing
-            content is NOT APPROVED. - Never fabricate project facts, medical claims,
-            or patient data.
+            markers, Evidence Ledger statuses, and human-approval gates. - If the
+            QA verdict shows qa_pass false, clearly state that marketing content is
+            NOT APPROVED. - Never fabricate project facts or regulated claims.
 
 
             Structure your final Markdown output strictly with these 4 sections in
@@ -645,10 +1415,8 @@ workflow:
 
             ## Execution Plan
 
-            ## Human-in-the-Loop Approval Checklist
-
-            '
-        - id: stage7-user
+            ## Human-in-the-Loop Approval Checklist'
+        - id: 7. Executive Synthesizer-user
           role: user
           text: 'Stage 6 Marketing & QA Handoff Output: {{#stage_6_marketing.text#}}'
         retry_config:
@@ -656,7 +1424,7 @@ workflow:
           retry_enabled: true
           retry_interval: 1000
         selected: false
-        title: 7. Memory & Reporter
+        title: 7. Executive Synthesizer
         type: llm
         variables: []
         vision:
@@ -667,38 +1435,77 @@ workflow:
       height: 98
       id: stage_7_reporter
       position:
-        x: 2180
-        y: 260
+        x: 4520
+        y: 200
       positionAbsolute:
-        x: 2180
-        y: 260
+        x: 4520
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
       type: custom
       width: 244
     - data:
-        desc: Returns the polished final clinic report and the Stage 5 QA status.
+        code: "import json\n\n\ndef main(human_approval: str, final_report: str, verdict:\
+          \ str, evidence_ledger: str, domain_profile: str) -> dict:\n    verdict\
+          \ = verdict or ''\n    indicator = 'QA_VERDICT_JSON: {\"qa_pass\": true}'\n\
+          \    approved = verdict.strip().startswith(indicator) and '\"qa_pass\":\
+          \ false' not in verdict and 'FAIL' not in verdict\n    authorized = 'APPROVED\
+          \ BY HUMAN OPERATOR' in (human_approval or '')\n    if approved and authorized:\n\
+          \        publication_status = 'AUTHORIZED_BY_HUMAN_OPERATOR'\n    elif approved:\n\
+          \        publication_status = 'DRAFT - AWAITING HUMAN APPROVAL'\n    else:\n\
+          \        publication_status = 'NOT APPROVED - QA FAILED'\n    receipt =\
+          \ {\n        'workflow': 'universal-ai-workforce',\n        'version': '2.1.0',\n\
+          \        'path': 'approved',\n        'domain_profile': domain_profile or\
+          \ '',\n        'qa_pass': approved,\n        'human_approval_declared':\
+          \ authorized,\n        'publication_status': publication_status,\n     \
+          \   'needs_verification_markers': (final_report or '').count('[NEEDS VERIFICATION]'),\n\
+          \        'manual_url_markers': (evidence_ledger or '').count('REQUIRES MANUAL\
+          \ URL'),\n        'report_written': bool((final_report or '').strip()) and\
+          \ 'ERROR - STAGE 7' not in (final_report or '')\n    }\n    return {'publication_status':\
+          \ publication_status, 'audit_receipt': json.dumps(receipt)}\n"
+        code_language: python3
+        desc: Deterministically computes publication_status from the human approval
+          declaration and the QA verdict, and emits the audit receipt JSON.
         outputs:
+          publication_status:
+            children: null
+            type: string
+          audit_receipt:
+            children: null
+            type: string
+        selected: false
+        title: Publication Status & Audit Receipt
+        type: code
+        variables:
+        - value_selector:
+          - start_node
+          - human_approval
+          variable: human_approval
         - value_selector:
           - stage_7_reporter
           - text
           variable: final_report
         - value_selector:
-          - stage_5_qa
+          - approved_verdict
+          - output
+          variable: verdict
+        - value_selector:
+          - stage_2_researcher
           - text
-          variable: qa_status
-        selected: false
-        title: End
-        type: end
+          variable: evidence_ledger
+        - value_selector:
+          - start_node
+          - domain_profile
+          variable: domain_profile
       height: 90
-      id: end_node
+      id: publication_status_node
       position:
-        x: 2480
-        y: 260
+        x: 4840
+        y: 200
       positionAbsolute:
-        x: 2480
-        y: 260
+        x: 4840
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
@@ -709,53 +1516,88 @@ workflow:
         - case_id: 'true'
           conditions:
           - comparison_operator: contains
-            id: qa-fail-cond
-            value: FAIL
+            id: human-approved-cond
+            value: APPROVED BY HUMAN OPERATOR
             varType: string
             variable_selector:
-            - stage_5_qa
-            - text
+            - start_node
+            - human_approval
           id: 'true'
           logical_operator: and
-        desc: 'Hard QA Veto Gate: blocks Growth & Marketing if QA Verdict is FAIL.'
+        desc: 'Deterministic Human-in-the-Loop gate: TRUE only when the operator explicitly
+          declared APPROVED BY HUMAN OPERATOR. FALSE keeps the run in draft-only mode.'
         selected: false
-        title: QA Veto Gate
+        title: Human Approval Gate
         type: if-else
       height: 126
-      id: qa_veto_gate
+      id: human_approval_gate
       position:
-        x: 1730
-        y: 260
+        x: 5160
+        y: 200
       positionAbsolute:
-        x: 1730
-        y: 260
+        x: 5160
+        y: 200
       selected: false
       sourcePosition: right
       targetPosition: left
       type: custom
       width: 244
     - data:
-        desc: Terminates workflow when QA Veto Gate triggers FAIL.
-        outputs:
+        desc: 'Authorized deliverable end: returns the executive report, the QA verdict,
+          the Evidence Ledger, publication status, and the audit receipt.'
+        outputs: &id001
         - value_selector:
-          - stage_5_qa
+          - stage_7_reporter
           - text
+          variable: final_report
+        - value_selector:
+          - approved_verdict
+          - output
           variable: qa_status
         - value_selector:
-          - stage_4_execution
+          - stage_2_researcher
           - text
-          variable: execution_plan
+          variable: evidence_ledger
+        - value_selector:
+          - publication_status_node
+          - publication_status
+          variable: publication_status
+        - value_selector:
+          - publication_status_node
+          - audit_receipt
+          variable: audit_receipt
         selected: false
-        title: MARKETING BLOCKED BY QA GATE
+        title: 'END: APPROVED DELIVERABLE'
         type: end
       height: 90
-      id: end_node_blocked
+      id: end_node
       position:
-        x: 2030
-        y: 460
+        x: 5480
+        y: 120
       positionAbsolute:
-        x: 2030
-        y: 460
+        x: 5480
+        y: 120
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: 'Draft deliverable end: reached when the human approval declaration
+          is pending. Returns the same payload as the authorized end, labelled DRAFT
+          - AWAITING HUMAN APPROVAL.'
+        outputs: *id001
+        selected: false
+        title: 'END: DRAFT - AWAITING HUMAN APPROVAL'
+        type: end
+      height: 90
+      id: end_node_draft
+      position:
+        x: 5480
+        y: 340
+      positionAbsolute:
+        x: 5480
+        y: 340
       selected: false
       sourcePosition: right
       targetPosition: left
