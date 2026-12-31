@@ -8,6 +8,12 @@
   "visited": [
     "domain_profile_node",
     "stage_1_ops_planner",
+    "search_query_builder",
+    "tavily_market_search",
+    "tavily_competitor_search",
+    "tavily_pricing_search",
+    "sources_registry_node",
+    "research_quality_gate",
     "stage_2_researcher",
     "stage_3_strategy",
     "stage_4_execution",
@@ -34,6 +40,58 @@
       "node": "stage_1_ops_planner",
       "type": "llm",
       "chars": 429
+    },
+    {
+      "node": "search_query_builder",
+      "type": "code",
+      "outputs": [
+        "competitor_query",
+        "market_query",
+        "pricing_query",
+        "queries_json"
+      ]
+    },
+    {
+      "node": "tavily_market_search",
+      "type": "http-request",
+      "status_code": "200",
+      "mode": "mock"
+    },
+    {
+      "node": "tavily_competitor_search",
+      "type": "http-request",
+      "status_code": "200",
+      "mode": "mock"
+    },
+    {
+      "node": "tavily_pricing_search",
+      "type": "http-request",
+      "status_code": "200",
+      "mode": "mock"
+    },
+    {
+      "node": "sources_registry_node",
+      "type": "code",
+      "outputs": [
+        "blocked_plan",
+        "blocked_verdict",
+        "evidence_ledger_seed",
+        "failed_query_count",
+        "research_error_summary",
+        "research_status",
+        "research_summary",
+        "search_queries_json",
+        "source_count",
+        "sources_json",
+        "successful_query_count",
+        "tavily_credits_used",
+        "unique_domain_count"
+      ]
+    },
+    {
+      "node": "research_quality_gate",
+      "type": "if-else",
+      "branch": "false"
     },
     {
       "node": "stage_2_researcher",

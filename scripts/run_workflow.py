@@ -274,7 +274,105 @@ def llm_call_with_retry(provider, node, system_prompt, user_prompt, log):
     raise ProviderError(str(last_error))
 
 
-def run_workflow(data, inputs, provider, log=None):
+
+
+def _redact_secrets(text: str) -> str:
+    if not text:
+        return text
+    key = os.environ.get("TAVILY_API_KEY", "")
+    if key:
+        text = text.replace(key, "[REDACTED_TAVILY_KEY]")
+    text = re.sub(r"tvly-[A-Za-z0-9_-]+", "[REDACTED_TAVILY_KEY]", text)
+    return text
+
+
+def _mock_tavily_response(nid: str, query: str) -> tuple[str, int]:
+    mode = os.environ.get("MOCK_RESEARCH_MODE", "complete").lower()
+    if mode == "auth_error":
+        return json.dumps({"error": "Invalid API key (401 Unauthorized)"}), 401
+    if mode == "timeout":
+        return json.dumps({"error": "Request timed out"}), 0
+    if mode == "malformed":
+        return "{not-valid-json", 200
+    if mode == "failed":
+        return json.dumps({"results": []}), 200
+    if mode == "partial" and nid != "tavily_market_search":
+        return json.dumps({"results": []}), 200
+
+    fixtures = {
+        "tavily_market_search": [
+            {
+                "title": "[SIMULATED / MOCK] Morocco SME Digital & Cyber Readiness Brief",
+                "url": "https://example.org/morocco-sme-cyber-readiness",
+                "content": "SIMULATED / MOCK DATA: Small businesses in Morocco increasingly adopt cloud tools and need basic employee security awareness.",
+                "published_date": "2025-11-01",
+                "score": 0.91,
+            },
+            {
+                "title": "[SIMULATED / MOCK] Regional Cybersecurity Awareness Trends",
+                "url": "https://example.com/regional-cyber-trends",
+                "content": "SIMULATED / MOCK DATA: Phishing and weak passwords remain top risks for resource-constrained SMEs.",
+                "published_date": "2025-10-15",
+                "score": 0.87,
+            },
+        ],
+        "tavily_competitor_search": [
+            {
+                "title": "[SIMULATED / MOCK] Local IT & Security Providers Directory",
+                "url": "https://example.net/morocco-it-security-providers",
+                "content": "SIMULATED / MOCK DATA: Existing providers focus on enterprise compliance rather than 4-week SME sprints.",
+                "published_date": "2025-09-20",
+                "score": 0.84,
+            }
+        ],
+        "tavily_pricing_search": [
+            {
+                "title": "[SIMULATED / MOCK] SME Security Training Pricing Benchmarks",
+                "url": "https://example.org/sme-security-pricing",
+                "content": "SIMULATED / MOCK DATA: Publicly listed entry packages are scarce; custom quotes dominate.",
+                "published_date": "2025-08-10",
+                "score": 0.79,
+            }
+        ],
+    }
+    return json.dumps({"results": fixtures.get(nid, []), "usage": {"credits": 1}}), 200
+
+
+def execute_http_request(node, state, research_provider: str, log):
+    nid = node["id"]
+    url = substitute(node["data"].get("url", ""), state)
+    body_items = (node["data"].get("body") or {}).get("data") or []
+    raw_body = substitute(body_items[0].get("value", "{}"), state) if body_items else "{}"
+
+    if research_provider == "mock":
+        try:
+            q = json.loads(raw_body).get("query", "")
+        except Exception:
+            q = ""
+        log(f"  [SIMULATED / MOCK] {nid} query={q[:60]}")
+        body, status = _mock_tavily_response(nid, q)
+        return {"body": body, "status_code": str(status), "headers": "{}"}
+
+    api_key = os.environ.get("TAVILY_API_KEY", "").strip()
+    if not api_key:
+        raise ProviderError("TAVILY_API_KEY environment variable is required for --research-provider tavily")
+
+    timeout_cfg = node["data"].get("timeout") or {}
+    timeout_sec = int(timeout_cfg.get("read", 20))
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
+    req = urllib.request.Request(url, data=raw_body.encode("utf-8"), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            resp_body = resp.read().decode("utf-8", errors="replace")
+            return {"body": _redact_secrets(resp_body), "status_code": str(resp.status), "headers": "{}"}
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace") if exc.fp else str(exc)
+        return {"body": _redact_secrets(err_body), "status_code": str(exc.code), "headers": "{}"}
+    except Exception as exc:
+        return {"body": json.dumps({"error": _redact_secrets(str(exc)), "results": []}), "status_code": "0", "headers": "{}"}
+
+
+def run_workflow(data, inputs, provider, log=None, research_provider='mock'):
     log = log or (lambda message: None)
     graph = data["workflow"]["graph"]
     nodes = {node["id"]: node for node in graph["nodes"]}
@@ -353,6 +451,11 @@ def run_workflow(data, inputs, provider, log=None):
             end_node_id = current
             trace.append({"node": current, "type": "end", "variables": sorted(end_payload.keys())})
             break
+        elif node_type == "http-request":
+            log(f"[http-request] {node['data'].get('title', current)} ({research_provider})")
+            res = execute_http_request(node, state, research_provider, log)
+            state[current] = res
+            trace.append({"node": current, "type": "http-request", "status_code": res.get("status_code"), "mode": research_provider})
         else:
             raise RuntimeError(f"unsupported node type: {node_type}")
 
