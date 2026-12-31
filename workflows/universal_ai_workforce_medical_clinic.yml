@@ -338,9 +338,20 @@ workflow:
     - data:
         isInIteration: false
         sourceType: variable-aggregator
-        targetType: llm
-      id: approvedverdict-to-stage6
+        targetType: variable-aggregator
+      id: verdict-to-plan
       source: approved_verdict
+      sourceHandle: source
+      target: approved_plan
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: variable-aggregator
+        targetType: llm
+      id: plan-to-marketing
+      source: approved_plan
       sourceHandle: source
       target: stage_6_marketing
       targetHandle: target
@@ -372,10 +383,32 @@ workflow:
         isInIteration: false
         sourceType: code
         targetType: if-else
-      id: publicationstatus-to-humanapproval
+      id: status-to-report-gate
       source: publication_status_node
       sourceHandle: source
+      target: report_validation_gate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: if-else
+      id: report-gate-true
+      source: report_validation_gate
+      sourceHandle: 'true'
       target: human_approval_gate
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: end
+      id: report-gate-false
+      source: report_validation_gate
+      sourceHandle: 'false'
+      target: end_node_report_blocked
       targetHandle: target
       type: custom
       zIndex: 0
@@ -441,6 +474,7 @@ workflow:
           - NGO / Nonprofit
           - SaaS / Software
           - Hardware / Assistive Devices
+          - Cybersecurity Services
           required: false
           type: select
           variable: domain_profile
@@ -498,20 +532,25 @@ workflow:
       width: 244
     - data:
         code: "def main(domain_profile: str, domain_constraints: str) -> dict:\n \
-          \   profiles = {\n        'Healthcare Clinic': 'Sector guardrails: no diagnoses,\
-          \ prescriptions, or personalized treatment advice. No patient records or\
-          \ private medical data. No fabricated services, prices, opening hours, or\
-          \ practitioner qualifications. All public content requires clinical management\
-          \ sign-off.',\n        'NGO / Nonprofit': 'Sector guardrails: no fabricated\
-          \ impact metrics, donor commitments, or beneficiary stories. No personal\
-          \ data of beneficiaries. Separate verified program facts from assumptions.\
-          \ All public content requires program leadership sign-off.',\n        'SaaS\
-          \ / Software': 'Sector guardrails: no fabricated benchmarks, uptime, pricing,\
-          \ or customer logos. No security or compliance claims without evidence.\
-          \ Separate roadmap from shipped features. All public content requires product\
-          \ owner sign-off.',\n        'Hardware / Assistive Devices': 'Sector guardrails:\
-          \ no fabricated bench-test results, certifications, or medical-device claims.\
-          \ No safety or performance claims without measurements. Keep regulatory\
+          \   profiles = {\n        'Cybersecurity Services': 'Sector guardrails:\
+          \ no testing, scanning or access to any system without written authorization\
+          \ from its owner. Phishing exercises only with permission and safe examples.\
+          \ No guarantees of protection, no certification or compliance claims without\
+          \ evidence. Collect no passwords or personal data. All public content requires\
+          \ human sign-off.',\n        'Healthcare Clinic': 'Sector guardrails: no\
+          \ diagnoses, prescriptions, or personalized treatment advice. No patient\
+          \ records or private medical data. No fabricated services, prices, opening\
+          \ hours, or practitioner qualifications. All public content requires clinical\
+          \ management sign-off.',\n        'NGO / Nonprofit': 'Sector guardrails:\
+          \ no fabricated impact metrics, donor commitments, or beneficiary stories.\
+          \ No personal data of beneficiaries. Separate verified program facts from\
+          \ assumptions. All public content requires program leadership sign-off.',\n\
+          \        'SaaS / Software': 'Sector guardrails: no fabricated benchmarks,\
+          \ uptime, pricing, or customer logos. No security or compliance claims without\
+          \ evidence. Separate roadmap from shipped features. All public content requires\
+          \ product owner sign-off.',\n        'Hardware / Assistive Devices': 'Sector\
+          \ guardrails: no fabricated bench-test results, certifications, or medical-device\
+          \ claims. No safety or performance claims without measurements. Keep regulatory\
           \ claims marked as unverified until certified. All public content requires\
           \ engineering sign-off.'\n    }\n    general = 'Sector guardrails: apply\
           \ general professional standards. No fabricated facts, figures, credentials,\
@@ -634,8 +673,7 @@ workflow:
           type: string
           value: '[ERROR - STAGE 2 RESEARCHER FAILED] Unable to complete market research.
             [REQUIRES MANUALLY SUPPLIED PUBLIC URLs]'
-        desc: 'Stage 2: Analyzes public online presence, digital tools, comparable
-          projects, and best practices, and emits an Evidence Ledger (max 400 words).'
+        desc: Market, customer needs, competitor and pricing research.
         error_strategy: default-value
         model:
           completion_params:
@@ -669,7 +707,8 @@ workflow:
             public URLs were supplied in Stage 1, explicitly state: "[REQUIRES MANUALLY
             SUPPLIED PUBLIC URLs - Web search unavailable]". - Mark all unverified
             facts as [NEEDS VERIFICATION]. - Carry forward only verified constraints
-            needed for Stage 3 Strategy.'
+            needed for Stage 3 Strategy. Put the line EVIDENCE_LEDGER_START before
+            the table and EVIDENCE_LEDGER_END after it, each exactly once.'
         - id: 2. Market & Solutions Researcher-user
           role: user
           text: 'Stage 1 Ops Planner Output: {{#stage_1_ops_planner.text#}}
@@ -785,8 +824,7 @@ workflow:
           type: string
           value: '[ERROR - STAGE 4 EXECUTION BUILDER FAILED] Unable to generate roadmap
             and content calendar.'
-        desc: 'Stage 4: Produces an actionable roadmap, 30-day content calendar, communication
-          improvements, and measurable KPIs (max 900 words).'
+        desc: 'Four-week pilot plan (demo case: cybersecurity readiness).'
         error_strategy: default-value
         model:
           completion_params:
@@ -1439,8 +1477,7 @@ workflow:
           type: string
           value: 'MARKETING_STATUS: NOT APPROVED - DRAFT ONLY [ERROR - STAGE 6 MARKETING
             SPECIALIST FAILED] Unable to generate sample posts.'
-        desc: 'Stage 6: Creates 3 sample social media posts and a distribution recommendation
-          as drafts awaiting human approval (max 300 words).'
+        desc: 'Customer acquisition (demo case: cybersecurity service).'
         error_strategy: default-value
         model:
           completion_params:
@@ -1508,9 +1545,7 @@ workflow:
           type: string
           value: '[ERROR - STAGE 7 EXECUTIVE SYNTHESIZER FAILED] Unable to compile
             final presentation report.'
-        desc: 'Stage 7: Combines approved outputs into a polished executive report
-          with QA verdict, findings, execution plan, and approval checklist (max 1,200
-          words).'
+        desc: Evidence-backed executive report.
         error_strategy: default-value
         model:
           completion_params:
@@ -1591,24 +1626,78 @@ workflow:
       type: custom
       width: 244
     - data:
-        code: "import json\n\n\ndef main(human_approval: str, final_report: str, verdict:\
-          \ str, evidence_ledger: str, domain_profile: str) -> dict:\n    verdict\
-          \ = verdict or ''\n    indicator = 'QA_VERDICT_JSON: {\"qa_pass\": true}'\n\
-          \    approved = verdict.strip().startswith(indicator) and '\"qa_pass\":\
-          \ false' not in verdict and 'FAIL' not in verdict\n    authorized = 'APPROVED\
-          \ BY HUMAN OPERATOR' in (human_approval or '')\n    if approved and authorized:\n\
-          \        publication_status = 'AUTHORIZED_BY_HUMAN_OPERATOR'\n    elif approved:\n\
-          \        publication_status = 'DRAFT - AWAITING HUMAN APPROVAL'\n    else:\n\
-          \        publication_status = 'NOT APPROVED - QA FAILED'\n    receipt =\
-          \ {\n        'workflow': 'universal-ai-workforce',\n        'version': '2.1.0',\n\
-          \        'path': 'approved',\n        'domain_profile': domain_profile or\
-          \ '',\n        'qa_pass': approved,\n        'human_approval_declared':\
-          \ authorized,\n        'publication_status': publication_status,\n     \
-          \   'needs_verification_markers': (final_report or '').count('[NEEDS VERIFICATION]'),\n\
-          \        'manual_url_markers': (evidence_ledger or '').count('REQUIRES MANUAL\
-          \ URL'),\n        'report_written': bool((final_report or '').strip()) and\
-          \ 'ERROR - STAGE 7' not in (final_report or '')\n    }\n    return {'publication_status':\
-          \ publication_status, 'audit_receipt': json.dumps(receipt)}\n"
+        code: "import json, re\nfrom urllib.parse import urlparse\n\nHEADINGS = ['Executive\
+          \ Summary', 'Problem and Target Customers', 'Market Research', 'Competitor\
+          \ Analysis', 'Evidence Ledger and Source Links', 'Proposed Service and Business\
+          \ Model', 'Four-Week Pilot', 'KPIs and Evaluation Method', 'Risks, Assumptions,\
+          \ and Limitations', 'Customer Acquisition Strategy', 'QA Verdict', 'Human\
+          \ Approval Checklist']\nURL_RE = r'https?://[^\\s)\\]>\"|]+'\nNUM_RE = r'\\\
+          d+(?:[.,]\\d+)*'\n\ndef heading(name):\n    return r'(?m)^##\\s*(?:\\d+\\\
+          .\\s*)?' + re.escape(name) + r'.*$'\n\ndef replace_section(report, name,\
+          \ body):\n    found = re.search(heading(name), report)\n    if not found:\n\
+          \        return report\n    following = re.search(r'(?m)^##\\s', report[found.end():])\n\
+          \    end = found.end() + following.start() if following else len(report)\n\
+          \    return report[:found.end()] + '\\n' + body.strip() + '\\n\\n' + report[end:]\n\
+          \ndef main(human_approval: str, final_report: str, verdict: str, evidence_ledger:\
+          \ str, domain_profile: str, marketing: str, sources_json: str, research_status:\
+          \ str, approved_plan: str, research: str, strategy: str, project_goal: str,\
+          \ project_context: str, verified_sources: str) -> dict:\n    verdict = (verdict\
+          \ or '').strip()\n    report = (final_report or '').strip()\n    plan =\
+          \ (approved_plan or '').strip()\n    problems = []\n    try:\n        sources\
+          \ = json.loads(sources_json or '[]')\n    except ValueError:\n        sources\
+          \ = []\n    valid = [s for s in sources if urlparse(str(s.get('url', ''))).scheme\
+          \ in ('http', 'https') and urlparse(str(s.get('url', ''))).netloc]\n   \
+          \ if len(valid) != len(sources) or not valid:\n        problems.append('source\
+          \ URLs missing or invalid')\n    known = {s['source_id'] for s in valid}\n\
+          \    if research_status not in ('COMPLETE', 'PARTIAL'):\n        problems.append('research\
+          \ not usable')\n    if not (verdict.startswith('QA_VERDICT_JSON: {\"qa_pass\"\
+          : true}') and '\"qa_pass\": false' not in verdict and 'FAIL' not in verdict):\n\
+          \        problems.append('NOT APPROVED - QA FAILED')\n    if not plan or\
+          \ '[ERROR - STAGE' in plan:\n        problems.append('approved plan missing')\n\
+          \    if not (marketing or '').strip() or '[ERROR' in marketing:\n      \
+          \  problems.append('growth stage failed')\n    if not report or '[ERROR'\
+          \ in report or 'QA_VERDICT_JSON: {\"qa_pass\": false}' in report:\n    \
+          \    problems.append('report failed or contains error markers')\n    missing\
+          \ = [h for h in HEADINGS if not re.search(heading(h), report)]\n    if missing:\n\
+          \        problems.append('missing sections: ' + ', '.join(missing))\n  \
+          \  parts = re.findall(r'EVIDENCE_LEDGER_START(.*?)EVIDENCE_LEDGER_END',\
+          \ evidence_ledger or '', re.S)\n    ledger = ''\n    if len(parts) == 1:\n\
+          \        ledger = '\\n'.join(l.strip() for l in parts[0].splitlines() if\
+          \ l.strip().startswith('|'))\n    if not ledger:\n        problems.append('evidence\
+          \ ledger markers or table missing')\n    cited = set(re.findall(r'\\bS\\\
+          d{2,}\\b', report + ledger))\n    if cited - known:\n        problems.append('unknown\
+          \ source IDs: ' + ', '.join(sorted(cited - known)))\n    if not cited:\n\
+          \        problems.append('no source ID cited')\n    allowed = {s['url'].rstrip('/.,')\
+          \ for s in valid} | {u.rstrip('/.,') for u in re.findall(URL_RE, verified_sources\
+          \ or '')}\n    foreign = sorted({u.rstrip('/.,') for u in re.findall(URL_RE,\
+          \ report)} - allowed)\n    if foreign:\n        problems.append('URLs not\
+          \ in the registry: ' + ', '.join(foreign[:3]))\n    upstream = ' '.join([plan,\
+          \ research or '', strategy or '', marketing or '', project_goal or '', project_context\
+          \ or '', verified_sources or '', sources_json or '', verdict])\n    body\
+          \ = re.sub(URL_RE + r'|\\bS\\d{2,}\\b|(?m:^\\s*#*\\s*\\d+[.)])', ' ', report)\n\
+          \    new_numbers = sorted({n for n in re.findall(NUM_RE, body) if len(n)\
+          \ > 1} - set(re.findall(NUM_RE, upstream)))\n    links = '\\n'.join('- '\
+          \ + s['source_id'] + ': [' + str(s.get('title', '')).replace('[', '(').replace(']',\
+          \ ')') + '](' + s['url'] + ')' for s in valid)\n    authorized = human_approval\
+          \ == 'APPROVED BY HUMAN OPERATOR'\n    if problems:\n        status = 'NOT\
+          \ APPROVED - ' + '; '.join(problems)\n    elif new_numbers:\n        status\
+          \ = 'DRAFT - REVIEW REQUIRED: numbers not found upstream: ' + ', '.join(new_numbers[:8])\n\
+          \    elif authorized:\n        status = 'AUTHORIZED_BY_HUMAN_OPERATOR'\n\
+          \    else:\n        status = 'DRAFT - AWAITING HUMAN APPROVAL'\n    if not\
+          \ problems:\n        report = replace_section(report, 'Four-Week Pilot',\
+          \ re.sub(r'(?m)^#{1,3}\\s', '#### ', plan))\n        report = replace_section(report,\
+          \ 'Evidence Ledger and Source Links', ledger + '\\n\\n' + links)\n     \
+          \   report = replace_section(report, 'QA Verdict', verdict)\n    receipt\
+          \ = {'workflow': 'universal-ai-workforce', 'version': '3.0.0', 'path': 'report_blocked'\
+          \ if problems else 'approved', 'domain_profile': domain_profile or '', 'research_status':\
+          \ research_status, 'source_count': len(valid), 'qa_pass': 'NOT APPROVED\
+          \ - QA FAILED' not in problems, 'blocked_by': 'report_validation_gate' if\
+          \ problems else '', 'human_approval_declared': authorized, 'publication_status':\
+          \ status, 'report_written': not problems, 'new_numbers': new_numbers, 'semantic_claims_verified':\
+          \ False, 'needs_verification_markers': report.count('[NEEDS VERIFICATION]')}\n\
+          \    return {'publication_status': status, 'audit_receipt': json.dumps(receipt),\
+          \ 'evidence_ledger': ledger, 'sources_registry': links, 'final_report':\
+          \ report, 'report_valid': 'false' if problems else 'true'}\n"
         code_language: python3
         desc: Deterministically computes publication_status from the human approval
           declaration and the QA verdict, and emits the audit receipt JSON.
@@ -1617,6 +1706,15 @@ workflow:
             children: null
             type: string
           audit_receipt:
+            children: null
+            type: string
+          sources_registry:
+            children: null
+            type: string
+          final_report:
+            children: null
+            type: string
+          report_valid:
             children: null
             type: string
         selected: false
@@ -1643,6 +1741,42 @@ workflow:
           - start_node
           - domain_profile
           variable: domain_profile
+        - variable: sources_json
+          value_selector:
+          - sources_registry_node
+          - sources_json
+        - variable: research_status
+          value_selector:
+          - sources_registry_node
+          - research_status
+        - variable: approved_plan
+          value_selector:
+          - approved_plan
+          - output
+        - variable: research
+          value_selector:
+          - stage_2_researcher
+          - text
+        - variable: strategy
+          value_selector:
+          - stage_3_strategy
+          - text
+        - variable: project_goal
+          value_selector:
+          - start_node
+          - project_goal
+        - variable: project_context
+          value_selector:
+          - start_node
+          - project_context
+        - variable: verified_sources
+          value_selector:
+          - start_node
+          - verified_sources
+        - variable: marketing
+          value_selector:
+          - stage_6_marketing
+          - text
       height: 90
       id: publication_status_node
       position:
@@ -2152,6 +2286,107 @@ workflow:
       positionAbsolute:
         x: 930
         y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        advanced_settings:
+          group_enabled: false
+          groups: []
+        desc: 'First non-empty execution plan on approved paths: the revised plan
+          when a revision round ran, otherwise the Stage 4 plan.'
+        output_type: string
+        selected: false
+        title: Approved Plan
+        type: variable-aggregator
+        variables:
+        - - revision_agent
+          - text
+        - - stage_4_execution
+          - text
+      height: 90
+      id: approved_plan
+      position:
+        x: 4050
+        y: 420
+      positionAbsolute:
+        x: 4050
+        y: 420
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          id: 'true'
+          logical_operator: and
+          conditions:
+          - id: report-valid-cond
+            comparison_operator: is
+            value: 'true'
+            varType: string
+            variable_selector:
+            - publication_status_node
+            - report_valid
+        desc: Deterministic report checks. Does not verify meaning.
+        selected: false
+        title: Report Validation Gate
+        type: if-else
+      height: 126
+      id: report_validation_gate
+      position:
+        x: 5160
+        y: 460
+      positionAbsolute:
+        x: 5160
+        y: 460
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: Stage 6/7 output failed validation. Not a draft; approval cannot bypass.
+        outputs:
+        - variable: invalid_rejected_report
+          value_selector:
+          - publication_status_node
+          - final_report
+        - variable: invalid_qa_status
+          value_selector:
+          - approved_verdict
+          - output
+        - variable: invalid_evidence_ledger
+          value_selector:
+          - publication_status_node
+          - evidence_ledger
+        - variable: invalid_sources_registry
+          value_selector:
+          - publication_status_node
+          - sources_registry
+        - variable: invalid_publication_status
+          value_selector:
+          - publication_status_node
+          - publication_status
+        - variable: invalid_audit_receipt
+          value_selector:
+          - publication_status_node
+          - audit_receipt
+        selected: false
+        title: 'END: REPORT VALIDATION BLOCKED'
+        type: end
+      height: 90
+      id: end_node_report_blocked
+      position:
+        x: 5480
+        y: 620
+      positionAbsolute:
+        x: 5480
+        y: 620
       selected: false
       sourcePosition: right
       targetPosition: left

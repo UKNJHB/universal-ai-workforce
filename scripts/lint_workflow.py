@@ -28,8 +28,8 @@ STAGE_SPECS = {
 VARIABLE_PATTERN = re.compile(r"\{\{#([A-Za-z0-9_]+)\.[A-Za-z0-9_]+#\}\}")
 WORD_LIMIT_PATTERN = re.compile(r"Maximum\s+([0-9][0-9,]*)\s+words")
 
-EXPECTED_NODE_COUNT = 29
-EXPECTED_EDGE_COUNT = 31
+EXPECTED_NODE_COUNT = 32
+EXPECTED_EDGE_COUNT = 34
 EXPECTED_LLM_COUNT = 9
 
 
@@ -267,7 +267,7 @@ class Linter:
         specs = {
             "domain_profile_node": ["profile_guardrails"],
             "blocked_receipt_node": ["audit_receipt"],
-            "publication_status_node": ["publication_status", "audit_receipt"],
+            "publication_status_node": ["publication_status", "audit_receipt", "evidence_ledger", "sources_registry", "final_report", "report_valid"],
         }
         for nid, outputs in specs.items():
             node = self.nodes.get(nid)
@@ -321,7 +321,7 @@ class Linter:
         self.check(handle_targets.get("true") == "end_node", "human_approval_gate true branch reaches the authorized end node")
         self.check(handle_targets.get("false") == "end_node_draft", "human_approval_gate false branch reaches the draft end node")
         incoming = [edge["source"] for edge in self.edges if edge["target"] == "human_approval_gate"]
-        self.check(incoming == ["publication_status_node"], "human_approval_gate runs after the publication status node")
+        self.check(incoming == ["report_validation_gate"], "human_approval_gate runs after the publication status node")
 
     def check_end_nodes(self):
         approved_vars = {"final_report", "qa_status", "evidence_ledger", "publication_status", "audit_receipt"}
@@ -346,7 +346,7 @@ class Linter:
             incoming = [edge["source"] for edge in self.edges if edge["target"] == "end_node_blocked"]
             self.check(incoming == ["blocked_receipt_node"], "blocked end is reachable only through the blocked receipt node")
         marketing_incoming = [edge["source"] for edge in self.edges if edge["target"] == "stage_6_marketing"]
-        self.check(marketing_incoming == ["approved_verdict"], "stage_6_marketing is reachable only through approved_verdict")
+        self.check(marketing_incoming == ["approved_plan"], "stage_6_marketing is reachable only through approved_verdict")
         revision_cycle = [edge["source"] for edge in self.edges if edge["target"] == "revision_agent"]
         self.check(revision_cycle == ["qa_veto_gate"], "revision_agent is entered only from the first QA veto gate")
         self.check(len(self.find_edges("qa_veto_gate_2")) == 2, "qa_veto_gate_2 has exactly two branches")
@@ -364,7 +364,7 @@ class Linter:
         self.check("domain_constraints" in variables and variables["domain_constraints"].get("required") is False, "start node accepts optional domain_constraints")
         profile = variables.get("domain_profile", {})
         self.check(profile.get("type") == "select", "domain_profile is a select variable")
-        self.check(profile.get("options") == ["General (default)", "Healthcare Clinic", "NGO / Nonprofit", "SaaS / Software", "Hardware / Assistive Devices"], "domain_profile exposes the four sector packs plus the general default")
+        self.check(profile.get("options") == ["General (default)", "Healthcare Clinic", "NGO / Nonprofit", "SaaS / Software", "Hardware / Assistive Devices", "Cybersecurity Services"], "domain_profile exposes the four sector packs plus the general default")
         approval = variables.get("human_approval", {})
         self.check(approval.get("type") == "select", "human_approval is a select variable")
         self.check(approval.get("default") == "PENDING - DRAFT ONLY", "human_approval defaults to pending draft only")

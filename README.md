@@ -22,7 +22,7 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 
 ---
 
-## Architecture (29 Nodes, 31 Edges)
+## Architecture (32 Nodes, 34 Edges)
 
 | Node Type | Count | Role |
 |---|---:|---|
@@ -30,10 +30,10 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 | Code | 5 | `domain_profile_node`, `search_query_builder`, `sources_registry_node`, `publication_status_node`, `blocked_receipt_node` |
 | HTTP Request | 3 | `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search` |
 | LLM | 9 | 7 core AI roles + 1 bounded `revision_agent` + 1 `stage_5b_qa` re-reviewer |
-| If/Else | 5 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `human_approval_gate` |
-| Variable Aggregator | 3 | `approved_verdict`, `blocked_verdict`, `blocked_plan` |
-| End | 3 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (Blocked) |
-| **Total** | **29** | **31 edges** |
+| If/Else | 6 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `human_approval_gate` |
+| Variable Aggregator | 4 | `approved_verdict`, `blocked_verdict`, `blocked_plan` |
+| End | 4 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (Blocked) |
+| **Total** | **32** | **34 edges** |
 
 ---
 
