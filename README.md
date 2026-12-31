@@ -79,6 +79,10 @@ python scripts/judge_demo.py      # 11 Judge Testing Kit scenarios (offline mock
 ### Executive Synthesis, Report Validation & Human Approval
 ![Executive Synthesis & Outputs](./docs/visuals/workflow_outputs.jpg)
 
+### Live Dify Cloud Run Verification (Real Tavily Search)
+See [**Live Dify Cloud Run — Moroccan SME Cybersecurity**](./docs/live-dify-run-cybersecurity-morocco.md) (`qa_pass: true`, `source_count: 5`, `DRAFT - AWAITING HUMAN APPROVAL`).
+![Live Dify Cloud Run](./docs/visuals/live_run_01.jpg)
+
 ---
 
 ## Known Limitations
