@@ -9,6 +9,7 @@
 [![Architecture](https://img.shields.io/badge/Dify%20DSL-32%20Nodes%20%7C%2034%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce_medical_clinic.yml)
 [![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
 [![Project PDF](https://img.shields.io/badge/Project%20Overview-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)
+[![Presentation](https://img.shields.io/badge/Championship-Presentation%20PDF-9333ea?style=for-the-badge)](./docs/Universal_AI_Workforce_Championship_Presentation.pdf)
 
 **Presented at the Create AI Agents Championship**  
 **Team:** Badre Ben Rabbar *(Digital Infrastructure | Systems & Networks)* &bull; Anas Erami *(Data Science | Python • SQL • Power BI)*
