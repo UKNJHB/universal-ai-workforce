@@ -2382,8 +2382,8 @@ workflow:
           - output
         - variable: invalid_evidence_ledger
           value_selector:
-          - publication_status_node
-          - evidence_ledger
+          - stage_2_researcher
+          - text
         - variable: invalid_sources_registry
           value_selector:
           - publication_status_node
