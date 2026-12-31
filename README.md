@@ -1,7 +1,7 @@
 # Universal AI Workforce v3.0
 
 > **Live Interactive Prototype (Dify Cloud):** [**Launch Universal AI Workforce**](https://udify.app/workflow/jWyIFM4ctM0cZtUv)  
-> **Judge Testing Kit:** [**Judge Testing Guide**](./docs/judge-testing-guide.md) | [**11 Reproducible Scenarios**](./docs/judge-scenarios.md)
+> **Judge Testing Kit:** [**Judge Testing Guide**](./docs/judge-testing-guide.md) | [**11 Reproducible Scenarios**](./docs/judge-scenarios.md) | [**Project Overview PDF**](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)
 
 **Universal AI Workforce** turns a project idea into an **evidence-linked execution plan**—and shows exactly why that plan is **approved, revised, or blocked**.
 
@@ -62,6 +62,22 @@ python scripts/redteam.py         # Adversarial & fail-closed governance tests
 python scripts/demo_run.py        # 7 end-to-end workflow scenarios
 python scripts/judge_demo.py      # 11 Judge Testing Kit scenarios (offline mock)
 ```
+
+---
+
+## Workflow Architecture Screenshots
+
+### Full 32-Node Dify Workflow
+![Full 32-Node Dify Workflow](./docs/visuals/workflow_overview.jpg)
+
+### Stage 1–4 & Tavily Research Pipeline
+![Tavily Research Pipeline](./docs/visuals/workflow_research.jpg)
+
+### Independent QA, Bounded Revision & Veto Gates
+![QA & Veto Gates](./docs/visuals/workflow_qa_gates.jpg)
+
+### Executive Synthesis, Report Validation & Human Approval
+![Executive Synthesis & Outputs](./docs/visuals/workflow_outputs.jpg)
 
 ---
 
