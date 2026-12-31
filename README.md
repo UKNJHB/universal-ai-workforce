@@ -1,24 +1,35 @@
+<div align="center">
+
 # Universal AI Workforce v3.0
 
-> **Live Interactive Prototype (Dify Cloud):** [**Launch Universal AI Workforce**](https://udify.app/workflow/jWyIFM4ctM0cZtUv)  
-> **Judge Testing Kit:** [**Judge Testing Guide**](./docs/judge-testing-guide.md) | [**11 Reproducible Scenarios**](./docs/judge-scenarios.md) | [**Project Overview PDF**](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)
+**Evidence-Driven Multi-Agent Research, Planning & Governed Execution**  
+*From a single objective to a structured, source-linked, QA-reviewed action plan — with human authority at the end.*
 
-**Universal AI Workforce** turns a project idea into an **evidence-linked execution plan**—and shows exactly why that plan is **approved, revised, or blocked**.
+[![Live Dify Demo](https://img.shields.io/badge/Live%20Demo-Dify%20Cloud-2563eb?style=for-the-badge)](https://udify.app/workflow/jWyIFM4ctM0cZtUv)
+[![Architecture](https://img.shields.io/badge/Dify%20DSL-32%20Nodes%20%7C%2034%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce_medical_clinic.yml)
+[![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
+[![Project PDF](https://img.shields.io/badge/Project%20Overview-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)
+
+**Presented at the Create AI Agents Championship**  
+**Team:** Badre Ben Rabbar *(Digital Infrastructure | Systems & Networks)* &bull; Anas Erami *(Data Science | Python • SQL • Power BI)*
+
+</div>
+
+---
+
+## Why Universal AI Workforce?
 
 ```text
 EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → GOVERNED DECISION (Human Approval)
 ```
 
----
-
-## What Makes It Accountable (v3.0)
-
-1. **Live Web Research (Tavily):** Three independent searches (`Market`, `Competitors`, `Pricing`) using `POST https://api.tavily.com/search` with secure `TAVILY_API_KEY` environment credentials.
-2. **Normalized Sources Registry:** Every retrieved URL is deduplicated, assigned a stable ID (`S01`, `S02`, ...), and tracked with category, domain, snippet, publication date, retrieval timestamp, and relevance score.
+Most AI tools generate plausible text. **Universal AI Workforce** makes the plan accountable:
+1. **Live Web Research (Tavily):** Three independent searches (`Market`, `Competitors`, `Pricing`) via `POST https://api.tavily.com/search` with secure `TAVILY_API_KEY` environment credentials.
+2. **Normalized Sources Registry:** Deduplicates URLs, assigns stable IDs (`S01`, `S02`, ...), and records category, domain, snippet, publication date, retrieval timestamp, and relevance score.
 3. **Evidence-Aware Claim Classification:** Distinguishes `SUPPORTED`, `PARTIALLY_SUPPORTED`, `UNSUPPORTED`, `CONFLICTING`, `STALE`, and `SUPPLIED` claims.
 4. **Fail-Closed Research Quality Gate:** Blocks runs with zero usable sources (`FAILED`) before downstream analysis; allows `COMPLETE` or `PARTIAL` (with explicit warnings).
 5. **Independent QA & Bounded Revision:** An adversarial QA Auditor emits `QA_VERDICT_JSON: {"qa_pass": true|false}`. One bounded revision is allowed; a second failure routes to `MARKETING BLOCKED BY QA GATE`.
-6. **Human Authority:** Even a passing plan remains `DRAFT - AWAITING HUMAN APPROVAL` until explicitly authorized.
+6. **Human Authority:** Even a passing plan remains `DRAFT - AWAITING HUMAN APPROVAL` until explicitly authorized by a human operator.
 
 ---
 
@@ -30,10 +41,30 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 | Code | 5 | `domain_profile_node`, `search_query_builder`, `sources_registry_node`, `publication_status_node`, `blocked_receipt_node` |
 | HTTP Request | 3 | `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search` |
 | LLM | 9 | 7 core AI roles + 1 bounded `revision_agent` + 1 `stage_5b_qa` re-reviewer |
-| If/Else | 6 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `human_approval_gate` |
-| Variable Aggregator | 4 | `approved_verdict`, `blocked_verdict`, `blocked_plan` |
-| End | 4 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (Blocked) |
+| If/Else | 6 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `report_validation_gate`, `human_approval_gate` |
+| Variable Aggregator | 4 | `approved_verdict`, `approved_plan`, `blocked_verdict`, `blocked_plan` |
+| End | 4 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (QA/Research Blocked), `end_node_report_blocked` (Report Validation Blocked) |
 | **Total** | **32** | **34 edges** |
+
+---
+
+## Workflow Architecture Screenshots
+
+### Full 32-Node Dify Workflow
+![Full 32-Node Dify Workflow](./docs/visuals/workflow_overview.jpg)
+
+### Stage 1–4 & Tavily Research Pipeline
+![Tavily Research Pipeline](./docs/visuals/workflow_research.jpg)
+
+### Independent QA, Bounded Revision & Veto Gates
+![QA & Veto Gates](./docs/visuals/workflow_qa_gates.jpg)
+
+### Executive Synthesis, Report Validation & Human Approval
+![Executive Synthesis & Outputs](./docs/visuals/workflow_outputs.jpg)
+
+### Live Dify Cloud Run Verification (Real Tavily Search)
+See [**Live Dify Cloud Run — Moroccan SME Cybersecurity**](./docs/live-dify-run-cybersecurity-morocco.md) (`qa_pass: true`, `source_count: 5`, `DRAFT - AWAITING HUMAN APPROVAL`).
+![Live Dify Cloud Run](./docs/visuals/live_run_01.jpg)
 
 ---
 
@@ -57,31 +88,10 @@ python scripts/run_workflow.py --research-provider tavily --provider openai --mo
 
 ### Automated Verification Suite
 ```bash
-python scripts/lint_workflow.py   # 309/309 graph & data-flow invariants
 python scripts/redteam.py         # Adversarial & fail-closed governance tests
 python scripts/demo_run.py        # 7 end-to-end workflow scenarios
 python scripts/judge_demo.py      # 11 Judge Testing Kit scenarios (offline mock)
 ```
-
----
-
-## Workflow Architecture Screenshots
-
-### Full 32-Node Dify Workflow
-![Full 32-Node Dify Workflow](./docs/visuals/workflow_overview.jpg)
-
-### Stage 1–4 & Tavily Research Pipeline
-![Tavily Research Pipeline](./docs/visuals/workflow_research.jpg)
-
-### Independent QA, Bounded Revision & Veto Gates
-![QA & Veto Gates](./docs/visuals/workflow_qa_gates.jpg)
-
-### Executive Synthesis, Report Validation & Human Approval
-![Executive Synthesis & Outputs](./docs/visuals/workflow_outputs.jpg)
-
-### Live Dify Cloud Run Verification (Real Tavily Search)
-See [**Live Dify Cloud Run — Moroccan SME Cybersecurity**](./docs/live-dify-run-cybersecurity-morocco.md) (`qa_pass: true`, `source_count: 5`, `DRAFT - AWAITING HUMAN APPROVAL`).
-![Live Dify Cloud Run](./docs/visuals/live_run_01.jpg)
 
 ---
 
