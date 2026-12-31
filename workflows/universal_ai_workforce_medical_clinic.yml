@@ -1443,15 +1443,15 @@ workflow:
         - value_selector:
           - blocked_plan
           - output
-          variable: execution_plan
+          variable: blocked_execution_plan
         - value_selector:
           - stage_2_researcher
           - text
-          variable: evidence_ledger
+          variable: blocked_evidence_ledger
         - value_selector:
           - blocked_receipt_node
           - audit_receipt
-          variable: audit_receipt
+          variable: blocked_audit_receipt
         selected: false
         title: MARKETING BLOCKED BY QA GATE
         type: end
@@ -1509,7 +1509,7 @@ workflow:
 
             QA-APPROVED EXECUTION PLAN: {{#stage_4_execution.text#}}
 
-            APPROVED QA VERDICT: {{#approved_verdict.text#}}'
+            APPROVED QA VERDICT: {{#approved_verdict.output#}}'
         retry_config:
           max_retries: 2
           retry_enabled: true
@@ -1596,7 +1596,7 @@ workflow:
 
             SOURCES REGISTRY JSON: {{#sources_registry_node.sources_json#}}
 
-            APPROVED QA VERDICT: {{#approved_verdict.text#}}
+            APPROVED QA VERDICT: {{#approved_verdict.output#}}
 
             GROWTH & MARKETING OUTPUT (STAGE 6): {{#stage_6_marketing.text#}}'
         retry_config:
@@ -1824,27 +1824,27 @@ workflow:
     - data:
         desc: 'Authorized deliverable end: returns the executive report, the QA verdict,
           the Evidence Ledger, publication status, and the audit receipt.'
-        outputs: &id001
-        - value_selector:
+        outputs:
+        - variable: approved_final_report
+          value_selector:
           - stage_7_reporter
           - text
-          variable: final_report
-        - value_selector:
+        - variable: approved_qa_status
+          value_selector:
           - approved_verdict
           - output
-          variable: qa_status
-        - value_selector:
+        - variable: approved_evidence_ledger
+          value_selector:
           - stage_2_researcher
           - text
-          variable: evidence_ledger
-        - value_selector:
+        - variable: approved_publication_status
+          value_selector:
           - publication_status_node
           - publication_status
-          variable: publication_status
-        - value_selector:
+        - variable: approved_audit_receipt
+          value_selector:
           - publication_status_node
           - audit_receipt
-          variable: audit_receipt
         selected: false
         title: 'END: APPROVED DELIVERABLE'
         type: end
@@ -1865,7 +1865,27 @@ workflow:
         desc: 'Draft deliverable end: reached when the human approval declaration
           is pending. Returns the same payload as the authorized end, labelled DRAFT
           - AWAITING HUMAN APPROVAL.'
-        outputs: *id001
+        outputs:
+        - variable: draft_final_report
+          value_selector:
+          - stage_7_reporter
+          - text
+        - variable: draft_qa_status
+          value_selector:
+          - approved_verdict
+          - output
+        - variable: draft_evidence_ledger
+          value_selector:
+          - stage_2_researcher
+          - text
+        - variable: draft_publication_status
+          value_selector:
+          - publication_status_node
+          - publication_status
+        - variable: draft_audit_receipt
+          value_selector:
+          - publication_status_node
+          - audit_receipt
         selected: false
         title: 'END: DRAFT - AWAITING HUMAN APPROVAL'
         type: end
@@ -1932,8 +1952,8 @@ workflow:
           - search_keywords
           variable: search_keywords
         - value_selector:
-          - domain_profile_node
-          - domain_label
+          - start_node
+          - domain_profile
           variable: domain_label
       height: 90
       id: search_query_builder
