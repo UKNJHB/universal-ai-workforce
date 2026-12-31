@@ -22,7 +22,7 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 
 ---
 
-## Architecture (29 Nodes, 31 Edges)
+## Architecture (32 Nodes, 34 Edges)
 
 | Node Type | Count | Role |
 |---|---:|---|
@@ -30,10 +30,10 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 | Code | 5 | `domain_profile_node`, `search_query_builder`, `sources_registry_node`, `publication_status_node`, `blocked_receipt_node` |
 | HTTP Request | 3 | `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search` |
 | LLM | 9 | 7 core AI roles + 1 bounded `revision_agent` + 1 `stage_5b_qa` re-reviewer |
-| If/Else | 5 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `human_approval_gate` |
-| Variable Aggregator | 3 | `approved_verdict`, `blocked_verdict`, `blocked_plan` |
-| End | 3 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (Blocked) |
-| **Total** | **29** | **31 edges** |
+| If/Else | 6 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `human_approval_gate` |
+| Variable Aggregator | 4 | `approved_verdict`, `blocked_verdict`, `blocked_plan` |
+| End | 4 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (Blocked) |
+| **Total** | **32** | **34 edges** |
 
 ---
 
@@ -44,14 +44,15 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 2. In **Environment Variables**, set `TAVILY_API_KEY` (secret).
 3. Run with [`./examples/judge_cybersecurity_morocco.json`](./examples/judge_cybersecurity_morocco.json).
 
-### Option B: Local Runner (Offline Mock vs. Live Tavily)
+### Option B: Local Runner (Offline Mock vs. Live Tavily + OpenAI-Compatible)
 ```bash
 # 1. Offline deterministic mode (tagged SIMULATED / MOCK)
 python scripts/run_workflow.py --research-provider mock --provider mock --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_mock
 
-# 2. Live Tavily + local Ollama
+# 2. Live Tavily + OpenAI-compatible API
 export TAVILY_API_KEY="tvly-your-key"
-python scripts/run_workflow.py --research-provider tavily --provider ollama --model llama3.2:3b --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
+export OPENAI_API_KEY="sk-your-key"
+python scripts/run_workflow.py --research-provider tavily --provider openai --model gpt-4o-mini --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
 ```
 
 ### Automated Verification Suite

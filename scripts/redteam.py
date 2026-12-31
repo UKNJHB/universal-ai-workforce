@@ -131,10 +131,10 @@ def check_invariants(nodes, edges):
     results.append(("NOT APPROVED" in qa_default, "stage 5 default marks marketing NOT APPROVED"))
     results.append(("NOT APPROVED" in marketing_default, "stage 6 default is labelled NOT APPROVED"))
     approved_outputs = {o["variable"]: o["value_selector"] for o in nodes["end_node"]["data"].get("outputs", [])}
-    results.append((approved_outputs.get("qa_status") == ["approved_verdict", "output"], "approved ends read qa_status from approved_verdict"))
-    results.append((approved_outputs.get("publication_status") == ["publication_status_node", "publication_status"], "approved ends expose the deterministic publication status"))
+    results.append((approved_outputs.get("approved_qa_status") == ["approved_verdict", "output"], "approved ends read qa_status from approved_verdict"))
+    results.append((approved_outputs.get("approved_publication_status") == ["publication_status_node", "publication_status"], "approved ends expose the deterministic publication status"))
     marketing_incoming = [edge["source"] for edge in edges if edge["target"] == "stage_6_marketing"]
-    results.append((marketing_incoming == ["approved_verdict"], "marketing has exactly one inbound edge, from approved_verdict"))
+    results.append((marketing_incoming == ["approved_plan"], "marketing has exactly one inbound edge, from approved_plan"))
     revision_incoming = [edge["source"] for edge in edges if edge["target"] == "revision_agent"]
     results.append((revision_incoming == ["qa_veto_gate"], "the revision round is entered only from the first QA gate"))
     second_gate_sources = [edge["source"] for edge in edges if edge["target"] in ("revision_agent", "stage_5b_qa")]

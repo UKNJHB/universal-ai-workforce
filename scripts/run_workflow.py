@@ -55,14 +55,14 @@ class MockProvider:
             )
         if nid == "stage_2_researcher":
             return (
-                "1. Public Online Presence: [REQUIRES MANUALLY SUPPLIED PUBLIC URLs - Web search unavailable]\n"
-                "2. Low-Cost Tools: Google Business Profile, WhatsApp Business, simple static site.\n"
-                "3. Comparable Projects: [NEEDS VERIFICATION]\n"
-                "4. Communication Best Practices: local language accessibility, clear contact info, ethical disclaimers.\n"
-                "EVIDENCE LEDGER:\n"
-                "| Claim | Source | Status |\n"
-                "| Local search listing exists | none supplied | REQUIRES MANUAL URL |\n"
-                "| Messaging channel is preferred | assumption | NEEDS VERIFICATION |"
+                "1. Market & Customer Needs: SMEs need basic security awareness [S01].\n"
+                "2. Competitors: Existing providers focus on enterprise compliance [S01].\n"
+                "3. Pricing: Public entry packages are scarce [S01].\n"
+                "EVIDENCE_LEDGER_START\n"
+                "| Claim | Source ID | Status |\n"
+                "| --- | --- | --- |\n"
+                "| SMEs need basic security awareness | S01 | SUPPORTED |\n"
+                "EVIDENCE_LEDGER_END"
             )
         if nid == "stage_3_strategy":
             return (
@@ -122,48 +122,20 @@ class MockProvider:
             )
         if nid == "stage_7_reporter":
             return (
-                "## QA Verdict (PASS/FAIL)\nQA_VERDICT_JSON: {\"qa_pass\": true}. QA audit passed with unverified items flagged.\n\n"
-                "## Audit Findings & Unverified Claims\nEvidence Ledger statuses preserved; open items: hours, services, contact details [NEEDS VERIFICATION].\n\n"
-                "## Execution Plan\nFour week roadmap with 30-day calendar of draft themes and aggregate KPIs.\n\n"
-                "## Human-in-the-Loop Approval Checklist\n- [ ] Confirm hours, services, contact details [NEEDS VERIFICATION].\n- [ ] Review all draft posts before publication."
+                "## Executive Summary\nEvidence-linked pilot plan [S01].\n"
+                "## Problem and Target Customers\nSmall businesses [S01].\n"
+                "## Market Research\nDemand signals [S01].\n"
+                "## Competitor Analysis\nAlternatives [S01].\n"
+                "## Evidence Ledger and Source Links\n[S01]\n"
+                "## Proposed Service and Business Model\nFour-week sprint.\n"
+                "## Four-Week Pilot\nW1-W4.\n"
+                "## KPIs and Evaluation Method\nAggregate KPIs.\n"
+                "## Risks, Assumptions, and Limitations\nNo guarantees.\n"
+                "## Customer Acquisition Strategy\nOpt-in outreach.\n"
+                "## QA Verdict\nPASS\n"
+                "## Human Approval Checklist\n- [ ] Operator review"
             )
-        return f"mock output for {nid}"
-
-
-class OllamaProvider:
-    name = "ollama"
-
-    def __init__(self, base_url, model_override, num_ctx=0, timeout=600):
-        self.base_url = base_url.rstrip("/")
-        self.model_override = model_override
-        self.num_ctx = num_ctx
-        self.timeout = timeout
-
-    def generate(self, node, system_prompt, user_prompt):
-        model = self.model_override or node["data"].get("model", {}).get("name", "llama3.2:3b")
-        payload = {
-            "model": model,
-            "stream": False,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
-        options = {}
-        temperature = node["data"].get("model", {}).get("completion_params", {}).get("temperature")
-        if temperature is not None:
-            options["temperature"] = temperature
-        if self.num_ctx:
-            options["num_ctx"] = self.num_ctx
-        if options:
-            payload["options"] = options
-        data = json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(self.base_url + "/api/chat", data=data, headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = json.loads(response.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise ProviderError(f"ollama request failed: {exc}") from exc
+        raise ProviderError(f"ollama request failed: {exc}") from exc
         if "error" in body:
             raise ProviderError(f"ollama error: {body['error']}")
         return body.get("message", {}).get("content", "")
