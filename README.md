@@ -44,14 +44,15 @@ EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → G
 2. In **Environment Variables**, set `TAVILY_API_KEY` (secret).
 3. Run with [`./examples/judge_cybersecurity_morocco.json`](./examples/judge_cybersecurity_morocco.json).
 
-### Option B: Local Runner (Offline Mock vs. Live Tavily)
+### Option B: Local Runner (Offline Mock vs. Live Tavily + OpenAI-Compatible)
 ```bash
 # 1. Offline deterministic mode (tagged SIMULATED / MOCK)
 python scripts/run_workflow.py --research-provider mock --provider mock --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_mock
 
-# 2. Live Tavily + local Ollama
+# 2. Live Tavily + OpenAI-compatible API
 export TAVILY_API_KEY="tvly-your-key"
-python scripts/run_workflow.py --research-provider tavily --provider ollama --model llama3.2:3b --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
+export OPENAI_API_KEY="sk-your-key"
+python scripts/run_workflow.py --research-provider tavily --provider openai --model gpt-4o-mini --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
 ```
 
 ### Automated Verification Suite

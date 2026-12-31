@@ -19,8 +19,9 @@ python scripts/judge_demo.py
   ```bash
   python scripts/run_workflow.py --research-provider mock --provider mock --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_mock
   ```
-- **Live Tavily + Ollama Mode:**
+- **Live Tavily + OpenAI-Compatible Mode:**
   ```bash
   export TAVILY_API_KEY="tvly-your-key"
-  python scripts/run_workflow.py --research-provider tavily --provider ollama --model llama3.2:3b --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
+  export OPENAI_API_KEY="sk-your-key"
+  python scripts/run_workflow.py --research-provider tavily --provider openai --model gpt-4o-mini --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
   ```
