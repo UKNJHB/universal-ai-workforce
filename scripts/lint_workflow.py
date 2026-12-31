@@ -15,21 +15,21 @@ ERROR_TOKEN = "[ERROR - STAGE"
 
 STAGE_SPECS = {
     "stage_1_ops_planner": {"words": 200, "temperature": 0.3, "reads": {"start_node", "domain_profile_node"}},
-    "stage_2_researcher": {"words": 400, "temperature": 0.3, "reads": {"stage_1_ops_planner"}},
+    "stage_2_researcher": {"words": 400, "temperature": 0.3, "reads": {"stage_1_ops_planner", "sources_registry_node"}},
     "stage_3_strategy": {"words": 300, "temperature": 0.4, "reads": {"stage_2_researcher"}},
     "stage_4_execution": {"words": 900, "temperature": 0.4, "reads": {"stage_3_strategy"}},
-    "stage_5_qa": {"words": 200, "temperature": 0.1, "reads": {"stage_4_execution"}},
-    "stage_6_marketing": {"words": 300, "temperature": 0.5, "reads": {"approved_verdict"}},
-    "stage_7_reporter": {"words": 1200, "temperature": 0.3, "reads": {"stage_6_marketing"}},
+    "stage_5_qa": {"words": 200, "temperature": 0.1, "reads": {"stage_4_execution", "stage_2_researcher", "sources_registry_node"}},
+    "stage_6_marketing": {"words": 300, "temperature": 0.5, "reads": {"approved_verdict", "stage_4_execution"}},
+    "stage_7_reporter": {"words": 1200, "temperature": 0.3, "reads": {"stage_6_marketing", "stage_4_execution", "stage_2_researcher", "sources_registry_node", "approved_verdict"}},
     "revision_agent": {"words": 900, "temperature": 0.3, "reads": {"stage_4_execution", "stage_5_qa"}},
-    "stage_5b_qa": {"words": 200, "temperature": 0.1, "reads": {"revision_agent"}},
+    "stage_5b_qa": {"words": 200, "temperature": 0.1, "reads": {"revision_agent", "stage_4_execution", "stage_2_researcher", "sources_registry_node"}},
 }
 
 VARIABLE_PATTERN = re.compile(r"\{\{#([A-Za-z0-9_]+)\.[A-Za-z0-9_]+#\}\}")
 WORD_LIMIT_PATTERN = re.compile(r"Maximum\s+([0-9][0-9,]*)\s+words")
 
-EXPECTED_NODE_COUNT = 23
-EXPECTED_EDGE_COUNT = 24
+EXPECTED_NODE_COUNT = 29
+EXPECTED_EDGE_COUNT = 31
 EXPECTED_LLM_COUNT = 9
 
 
@@ -241,8 +241,8 @@ class Linter:
     def check_aggregators(self):
         expected = {
             "approved_verdict": [["stage_5b_qa", "text"], ["stage_5_qa", "text"]],
-            "blocked_verdict": [["stage_5b_qa", "text"], ["stage_5_qa", "text"]],
-            "blocked_plan": [["revision_agent", "text"], ["stage_4_execution", "text"]],
+            "blocked_verdict": [["stage_5b_qa", "text"], ["stage_5_qa", "text"], ["sources_registry_node", "blocked_verdict"]],
+            "blocked_plan": [["revision_agent", "text"], ["stage_4_execution", "text"], ["sources_registry_node", "blocked_plan"]],
         }
         for nid, variables in expected.items():
             node = self.nodes.get(nid)
@@ -259,7 +259,7 @@ class Linter:
             if nid == "approved_verdict":
                 self.check(incoming == ["qa_veto_gate", "qa_veto_gate_2"], "approved_verdict has exactly the two QA gate pass edges")
             elif nid == "blocked_verdict":
-                self.check(incoming == ["qa_veto_gate_2", "upstream_error_gate"], "blocked_verdict receives the upstream gate and the re-review gate")
+                self.check(incoming == ["qa_veto_gate_2", "research_quality_gate", "upstream_error_gate"], "blocked_verdict receives the upstream gate and the re-review gate")
             else:
                 self.check(incoming == ["blocked_verdict"], "blocked_plan is chained after blocked_verdict")
 
