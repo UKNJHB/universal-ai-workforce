@@ -1,7 +1,7 @@
 # Judge Testing Guide — Universal AI Workforce v3.0
 
 ## 1. Live Web Application (Zero Setup)
-- **Live Dify App:** https://udify.app/workflow/jWyIFM4ctM0cZtUv
+- **Live Dify App:** https://udify.app/workflow/CB6tdUgB3DI8Lu1l
 - **Recommended Test Input:** Use the Cybersecurity Readiness & Awareness Sprint for Moroccan SMEs from `examples/judge_cybersecurity_morocco.json`.
 - **Expected Behaviour:** The workflow executes 3 Tavily searches, builds a Sources Registry (`S01`, `S02`, ...), runs independent QA, and outputs a structured report with `DRAFT - AWAITING HUMAN APPROVAL` by default.
 

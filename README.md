@@ -5,7 +5,7 @@
 **Evidence-Driven Multi-Agent Research, Planning & Governed Execution**  
 *From a single objective to a structured, source-linked, QA-reviewed action plan — with human authority at the end.*
 
-[![Live Dify Demo](https://img.shields.io/badge/Live%20Demo-Dify%20Cloud-2563eb?style=for-the-badge)](https://udify.app/workflow/jWyIFM4ctM0cZtUv)
+[![Live Dify Demo](https://img.shields.io/badge/Live%20Demo-Dify%20Cloud-2563eb?style=for-the-badge)](https://udify.app/workflow/CB6tdUgB3DI8Lu1l)
 [![Architecture](https://img.shields.io/badge/Dify%20DSL-32%20Nodes%20%7C%2034%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce_medical_clinic.yml)
 [![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
 [![Project PDF](https://img.shields.io/badge/Project%20Overview-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)

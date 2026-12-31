@@ -1,6 +1,6 @@
 # Live Dify Cloud Run — Cybersecurity Readiness Service for Moroccan SMEs
 
-- **Live App:** https://udify.app/workflow/jWyIFM4ctM0cZtUv
+- **Live App:** https://udify.app/workflow/CB6tdUgB3DI8Lu1l
 - **Publication Status:** `DRAFT - AWAITING HUMAN APPROVAL`
 - **Audit Receipt:**
   ```json
