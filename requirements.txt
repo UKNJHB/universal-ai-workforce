@@ -1,0 +1,2 @@
+# Direct runtime dependencies for Universal AI Workforce local scripts
+PyYAML>=6.0,<7.0

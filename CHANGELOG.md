@@ -1,6 +1,30 @@
 # Changelog
 
-## v2.1.0 - Structured verdicts, revision loop, human approval gate
+## v3.3.0 - Current Source of Truth (Branch-Safe Blocked Path & Secret Hygiene)
+
+### Architecture (`workflows/universal_ai_workforce.yml`)
+- **35 nodes, 37 edges:** `1 start`, `5 code`, `3 http-request`, `9 llm`, `6 if-else`, `7 variable-aggregator`, `4 end`.
+- Added three branch-safe Variable Aggregator bridges on the blocked path (`blocked_evidence`, `blocked_strategy`, `blocked_execution`) so `blocked_receipt_node` and `end_node_blocked` never reference skipped nodes directly.
+- Added `SUPPLIED_ONLY` research fallback status in `sources_registry_node` when Tavily searches fail but operator-supplied URLs exist, plus capped registry/ledger outputs (`sources_json_capped`, `evidence_ledger_seed_capped`).
+- Globally unique End output variable names across all 4 End nodes (`approved_*`, `draft_*`, `blocked_*`, `invalid_*`).
+- `TAVILY_API_KEY` stored as an empty Dify secret environment variable (`value: ''`, `value_type: secret`).
+
+### Repository Security, Hygiene & Documentation
+- Untracked committed bytecode files (`scripts/__pycache__/*.pyc`) and hardened `.gitignore`.
+- Added `requirements.txt` (`PyYAML>=6.0,<7.0`) and updated `.github/workflows/ci.yml` to install from `requirements.txt` and run `python -m py_compile scripts/*.py`.
+- Standardized canonical team name to **Anas Ramin** across active markdown documentation.
+- Rebuilt `README.md` with clear architecture counts, public demo quota warning, honest limitations, and explicit "no open-source license granted" usage notice (no `LICENSE` file added).
+- Added `docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf`.
+
+## v3.0.0 - Tavily Web Research, Report Validation Gate & Judge Testing Kit
+
+- Added 6-node Tavily research chain (`search_query_builder`, `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search`, `sources_registry_node`, `research_quality_gate`) between Stage 1 and Stage 2.
+- Added `Cybersecurity Services` domain profile, `approved_plan` aggregator, `report_validation_gate`, and `end_node_report_blocked` (32 nodes, 34 edges in `workflows/universal_ai_workforce_medical_clinic.yml` — retained as a v3.0 reference workflow).
+- Strengthened `publication_status_node` to check required sections, Evidence Ledger markers, Source IDs, URLs, and newly introduced numbers (`semantic_claims_verified: false`).
+- Added Judge Testing Kit (`docs/judge-testing-guide.md`, `docs/judge-scenarios.md`, `scripts/judge_demo.py`, `examples/judge_cybersecurity_morocco.json`), `.env.example`, and GitHub Actions CI.
+- Added Dify workflow screenshots, live Dify Cloud run evidence, Project Overview PDF, and Create AI Agents Championship presentation PDF.
+
+## v2.1.0 - Structured verdicts, revision loop, human approval gate (Historical)
 
 ### Structured QA verdict contract (A1)
 

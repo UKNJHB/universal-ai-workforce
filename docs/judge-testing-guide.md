@@ -1,12 +1,19 @@
-# Judge Testing Guide — Universal AI Workforce v3.0
+# Judge Testing Guide — Universal AI Workforce v3.3
+
+> **Important:** The live Dify Cloud demo is provided for evaluation only and is subject to availability and API/model quota limits. Please avoid automated or high-volume runs.
 
 ## 1. Live Web Application (Zero Setup)
 - **Live Dify App:** https://udify.app/workflow/CB6tdUgB3DI8Lu1l
-- **Recommended Test Input:** Use the Cybersecurity Readiness & Awareness Sprint for Moroccan SMEs from `examples/judge_cybersecurity_morocco.json`.
-- **Expected Behaviour:** The workflow executes 3 Tavily searches, builds a Sources Registry (`S01`, `S02`, ...), runs independent QA, and outputs a structured report with `DRAFT - AWAITING HUMAN APPROVAL` by default.
+- **Recommended Test Input:** Use the Cybersecurity Readiness & Awareness Sprint for Moroccan SMEs from [`examples/judge_cybersecurity_morocco.json`](../examples/judge_cybersecurity_morocco.json).
+- **Expected Behaviour:** The workflow executes 3 Tavily searches (`Market`, `Competitors`, `Pricing`), builds a normalized Sources Registry (`S01`, `S02`, ...), runs independent QA, validates the report deterministically, and outputs `DRAFT - AWAITING HUMAN APPROVAL` by default.
+- **Note on Limitations:** A `qa_pass: true` verdict and passing report validation confirm structural/governance checks—they do **not** establish factual truth (`semantic_claims_verified: false`).
 
 ## 2. Reproducible Local Control Tests (Offline, No API Key Required)
-Run the automated judge test suite:
+Install the single direct runtime dependency first:
+```bash
+pip install -r requirements.txt
+```
+Then run the automated test suite:
 ```bash
 python scripts/lint_workflow.py
 python scripts/redteam.py
@@ -14,14 +21,14 @@ python scripts/demo_run.py
 python scripts/judge_demo.py
 ```
 
-## 3. Running a Single Local Workflow (Mock vs Live Tavily)
+## 3. Running a Single Local Workflow
 - **Offline Mock Mode (clearly tagged `SIMULATED / MOCK`):**
   ```bash
-  python scripts/run_workflow.py --research-provider mock --provider mock --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_mock
+  python scripts/run_workflow.py --file workflows/universal_ai_workforce_medical_clinic.yml --provider mock --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_mock
   ```
-- **Live Tavily + OpenAI-Compatible Mode:**
+- **Live OpenAI-Compatible Mode:**
   ```bash
-  export TAVILY_API_KEY="tvly-your-key"
   export OPENAI_API_KEY="sk-your-key"
-  python scripts/run_workflow.py --research-provider tavily --provider openai --model gpt-4o-mini --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
+  python scripts/run_workflow.py --file workflows/universal_ai_workforce_medical_clinic.yml --provider openai --model gpt-4o-mini --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_live
   ```
+  *(Note: For full live Tavily + v3.3 execution with branch-safe blocked bridges, import [`workflows/universal_ai_workforce.yml`](../workflows/universal_ai_workforce.yml) into Dify Studio and configure `TAVILY_API_KEY` as a secret Environment Variable.)*
