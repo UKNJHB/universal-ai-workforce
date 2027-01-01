@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce_medical_clinic.yml")
+DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce.yml")
 
 PASS_LINE = 'QA_VERDICT_JSON: {"qa_pass": true}'
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce_medical_clinic.yml")
+DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce.yml")
 
 PASS_TOKEN = 'QA_VERDICT_JSON: {"qa_pass": true}'
 FALSE_TOKEN = '"qa_pass": false'
@@ -49,6 +49,7 @@ class Linter:
         self.data = data
         self.nodes = {node["id"]: node for node in data["workflow"]["graph"]["nodes"]}
         self.edges = data["workflow"]["graph"]["edges"]
+        self.is_v33 = "v3.3" in str(data.get("app", {}).get("name", ""))
         self.results = []
 
     def check(self, condition, message):
@@ -80,8 +81,10 @@ class Linter:
         self.check(self.data.get("version") == "0.1.5", "workflow DSL version is 0.1.5")
         ids = [node["id"] for node in self.data["workflow"]["graph"]["nodes"]]
         self.check(len(ids) == len(set(ids)), "node ids are unique")
-        self.check(len(ids) == EXPECTED_NODE_COUNT, f"workflow has {EXPECTED_NODE_COUNT} nodes")
-        self.check(len(self.edges) == EXPECTED_EDGE_COUNT, f"workflow has {EXPECTED_EDGE_COUNT} edges")
+        exp_nodes = 35 if self.is_v33 else EXPECTED_NODE_COUNT
+        exp_edges = 37 if self.is_v33 else EXPECTED_EDGE_COUNT
+        self.check(len(ids) == exp_nodes, f"workflow has {exp_nodes} nodes")
+        self.check(len(self.edges) == exp_edges, f"workflow has {exp_edges} edges")
         llm_ids = [nid for nid in ids if self.nodes[nid]["data"].get("type") == "llm"]
         self.check(len(llm_ids) == EXPECTED_LLM_COUNT, f"workflow has {EXPECTED_LLM_COUNT} llm nodes")
         for edge in self.edges:
@@ -137,7 +140,8 @@ class Linter:
         if revision is not None:
             text = prompt_text(revision)
             self.check("every QA finding is fixed" in text, "revision prompt requires fixing every QA finding")
-            self.check("Maximum 900 words" in text, "revision prompt keeps the 900 word cap")
+            rev_cap = 700 if self.is_v33 else 900
+            self.check(f"Maximum {rev_cap} words" in text, f"revision prompt keeps the {rev_cap} word cap")
 
     def check_context_isolation(self):
         for nid, spec in STAGE_SPECS.items():
@@ -145,7 +149,8 @@ class Linter:
             if node is None:
                 continue
             referenced = set(VARIABLE_PATTERN.findall(prompt_text(node)))
-            self.check(referenced == set(spec["reads"]), f"{nid} reads only {sorted(spec['reads'])}")
+            expected_reads = {"revision_agent", "sources_registry_node", "stage_2_researcher"} if (self.is_v33 and nid == "stage_5b_qa") else set(spec["reads"])
+            self.check(referenced == expected_reads, f"{nid} reads only {sorted(expected_reads)}")
 
     def check_word_limits(self):
         for nid, spec in STAGE_SPECS.items():
@@ -154,7 +159,12 @@ class Linter:
                 continue
             matches = WORD_LIMIT_PATTERN.findall(prompt_text(node))
             limits = {int(match.replace(",", "")) for match in matches}
-            self.check(spec["words"] in limits, f"{nid} declares the {spec['words']} word budget")
+            expected_words = (
+                250 if (self.is_v33 and nid == "stage_2_researcher")
+                else 700 if (self.is_v33 and nid == "revision_agent")
+                else spec["words"]
+            )
+            self.check(expected_words in limits, f"{nid} declares the {expected_words} word budget")
 
     def check_temperatures(self):
         for nid, spec in STAGE_SPECS.items():
@@ -267,7 +277,7 @@ class Linter:
         specs = {
             "domain_profile_node": ["profile_guardrails"],
             "blocked_receipt_node": ["audit_receipt"],
-            "publication_status_node": ["publication_status", "audit_receipt", "evidence_ledger", "sources_registry", "final_report", "report_valid"],
+            "publication_status_node": ["publication_status", "audit_receipt", "sources_registry", "final_report", "report_valid"],
         }
         for nid, outputs in specs.items():
             node = self.nodes.get(nid)
@@ -324,29 +334,70 @@ class Linter:
         self.check(incoming == ["report_validation_gate"], "human_approval_gate runs after the publication status node")
 
     def check_end_nodes(self):
-        approved_vars = {"final_report", "qa_status", "evidence_ledger", "publication_status", "audit_receipt"}
-        for end_id in ("end_node", "end_node_draft"):
+        end_specs = {
+            "end_node": {
+                "prefix": "approved_",
+                "expected": {
+                    "approved_final_report": ("stage_7_reporter", "text"),
+                    "approved_qa_status": ("approved_verdict", "output"),
+                    "approved_evidence_ledger": ("stage_2_researcher", "text"),
+                    "approved_publication_status": ("publication_status_node", "publication_status"),
+                    "approved_audit_receipt": ("publication_status_node", "audit_receipt"),
+                },
+            },
+            "end_node_draft": {
+                "prefix": "draft_",
+                "expected": {
+                    "draft_final_report": ("stage_7_reporter", "text"),
+                    "draft_qa_status": ("approved_verdict", "output"),
+                    "draft_evidence_ledger": ("stage_2_researcher", "text"),
+                    "draft_publication_status": ("publication_status_node", "publication_status"),
+                    "draft_audit_receipt": ("publication_status_node", "audit_receipt"),
+                },
+            },
+            "end_node_report_blocked": {
+                "prefix": "invalid_",
+                "expected": {
+                    "invalid_rejected_report": ("publication_status_node", "final_report"),
+                    "invalid_qa_status": ("approved_verdict", "output"),
+                    "invalid_evidence_ledger": ("stage_2_researcher", "text"),
+                    "invalid_sources_registry": ("publication_status_node", "sources_registry"),
+                    "invalid_publication_status": ("publication_status_node", "publication_status"),
+                    "invalid_audit_receipt": ("publication_status_node", "audit_receipt"),
+                },
+            },
+        }
+        all_end_vars = []
+        for end_id, spec in end_specs.items():
             node = self.nodes.get(end_id)
             self.check(node is not None and node["data"].get("type") == "end", f"{end_id} is an end node")
             if node is None:
                 continue
             outputs = {o["variable"]: tuple(o["value_selector"]) for o in node["data"].get("outputs", [])}
-            self.check(set(outputs.keys()) == approved_vars, f"{end_id} exposes {sorted(approved_vars)}")
-            self.check(outputs.get("final_report") == ("stage_7_reporter", "text"), f"{end_id} final_report comes from stage 7")
-            self.check(outputs.get("qa_status") == ("approved_verdict", "output"), f"{end_id} qa_status comes from approved_verdict")
-            self.check(outputs.get("publication_status") == ("publication_status_node", "publication_status"), f"{end_id} publication_status comes from the status node")
-            self.check(outputs.get("audit_receipt") == ("publication_status_node", "audit_receipt"), f"{end_id} audit_receipt comes from the status node")
+            all_end_vars.extend(outputs.keys())
+            self.check(set(outputs.keys()) == set(spec["expected"].keys()), f"{end_id} exposes {sorted(spec['expected'].keys())}")
+            for var_name, expected_sel in spec["expected"].items():
+                self.check(outputs.get(var_name) == expected_sel, f"{end_id}.{var_name} maps to {expected_sel}")
         blocked = self.nodes.get("end_node_blocked")
         if blocked is not None:
             outputs = {o["variable"]: tuple(o["value_selector"]) for o in blocked["data"].get("outputs", [])}
-            self.check(set(outputs.keys()) == {"blocked_qa_status", "execution_plan", "evidence_ledger", "audit_receipt"}, "blocked end exposes the blocked contract")
+            all_end_vars.extend(outputs.keys())
+            self.check(
+                set(outputs.keys()) == {"blocked_qa_status", "blocked_execution_plan", "blocked_evidence_ledger", "blocked_audit_receipt"},
+                "blocked end exposes the blocked contract",
+            )
             self.check(outputs.get("blocked_qa_status") == ("blocked_verdict", "output"), "blocked_qa_status comes from blocked_verdict")
-            self.check(outputs.get("execution_plan") == ("blocked_plan", "output"), "execution_plan comes from blocked_plan")
-            self.check(outputs.get("audit_receipt") == ("blocked_receipt_node", "audit_receipt"), "blocked audit_receipt comes from the blocked receipt node")
+            self.check(outputs.get("blocked_execution_plan") == ("blocked_plan", "output"), "blocked_execution_plan comes from blocked_plan")
+            self.check(outputs.get("blocked_audit_receipt") == ("blocked_receipt_node", "audit_receipt"), "blocked_audit_receipt comes from the blocked receipt node")
+            self.check(
+                outputs.get("blocked_evidence_ledger") in {("blocked_evidence", "output"), ("stage_2_researcher", "text")},
+                "blocked_evidence_ledger comes from blocked_evidence bridge (v3.3) or stage_2_researcher (v3.0)",
+            )
             incoming = [edge["source"] for edge in self.edges if edge["target"] == "end_node_blocked"]
             self.check(incoming == ["blocked_receipt_node"], "blocked end is reachable only through the blocked receipt node")
+        self.check(len(all_end_vars) == len(set(all_end_vars)), "all End output variable names are globally unique")
         marketing_incoming = [edge["source"] for edge in self.edges if edge["target"] == "stage_6_marketing"]
-        self.check(marketing_incoming == ["approved_plan"], "stage_6_marketing is reachable only through approved_verdict")
+        self.check(marketing_incoming == ["approved_plan"], "stage_6_marketing is reachable only through approved_plan")
         revision_cycle = [edge["source"] for edge in self.edges if edge["target"] == "revision_agent"]
         self.check(revision_cycle == ["qa_veto_gate"], "revision_agent is entered only from the first QA veto gate")
         self.check(len(self.find_edges("qa_veto_gate_2")) == 2, "qa_veto_gate_2 has exactly two branches")
