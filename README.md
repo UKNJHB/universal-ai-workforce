@@ -5,7 +5,6 @@
 **Evidence-Driven Multi-Agent Research, Planning & Governed Execution**  
 *From a single objective to a structured, source-linked, QA-reviewed action plan — with human authority at the end.*
 
-[![Live Dify Demo](https://img.shields.io/badge/Live%20Demo-Dify%20Cloud-2563eb?style=for-the-badge)](https://udify.app/workflow/CB6tdUgB3DI8Lu1l)
 [![Architecture](https://img.shields.io/badge/Dify%20DSL-35%20Nodes%20%7C%2037%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce.yml)
 [![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
 [![Technical Docs](https://img.shields.io/badge/Technical%20Docs-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf)
@@ -106,10 +105,9 @@ If Stage 5 fails the first QA Veto Gate, **5R. Revision Agent** rewrites the pla
 
 ---
 
-## 7. Live Demo & Access Limitations
+## 7. Demo Availability
 
-- **Live Dify Cloud Web App:** [**https://udify.app/workflow/CB6tdUgB3DI8Lu1l**](https://udify.app/workflow/CB6tdUgB3DI8Lu1l)
-- **Usage & Quota Notice:** This public demo is provided strictly for competition evaluation and manual testing. Executing it consumes external API and model quotas and is **subject to availability and usage limits**. It does not currently enforce end-user authentication or per-user rate limiting.
+The hosted Dify demonstration is not publicly linked from this repository. The workflow definition and reproducible local verification instructions remain available for technical review.
 
 ---
 
