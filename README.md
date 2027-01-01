@@ -10,7 +10,6 @@
 </p>
 
 <p>
-  <a href="https://udify.app/workflow/CB6tdUgB3DI8Lu1l"><img src="https://img.shields.io/badge/LIVE_DEMO-DIFY_CLOUD-0ea5e9?style=for-the-badge&logo=rocket&logoColor=white" alt="Live Demo" /></a>
   <a href="./workflows/universal_ai_workforce.yml"><img src="https://img.shields.io/badge/WORKFLOW-v3.3_%7C_35_NODES_%7C_37_EDGES-6366f1?style=for-the-badge" alt="Workflow v3.3" /></a>
   <a href="./docs/judge-testing-guide.md"><img src="https://img.shields.io/badge/JUDGE_KIT-11_SCENARIOS-8b5cf6?style=for-the-badge" alt="Judge Kit" /></a>
   <a href="./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf"><img src="https://img.shields.io/badge/TECH_DOCS-PDF-1e293b?style=for-the-badge" alt="Technical Docs PDF" /></a>
@@ -217,8 +216,7 @@ universal-ai-workforce/
 
 ## Demo & Documentation
 
-- **Live Dify Cloud Demo:** [**https://udify.app/workflow/CB6tdUgB3DI8Lu1l**](https://udify.app/workflow/CB6tdUgB3DI8Lu1l)  
-  *Evaluation notice: public demo runs consume external API/model quotas and are subject to availability and usage limits. No end-user auth or rate limiting is currently enforced.*
+- **Self-Hosted / Dify Import:** Import [`workflows/universal_ai_workforce.yml`](./workflows/universal_ai_workforce.yml) into your own Dify workspace and configure `TAVILY_API_KEY` as a secret Environment Variable. *(No public execution endpoint is exposed.)*
 - **Quick Local Setup:**
   ```bash
   pip install -r requirements.txt
