@@ -1,184 +1,257 @@
 <div align="center">
 
-# Universal AI Workforce v3.3
+<img src="./assets/hero-banner.svg" alt="Universal AI Workforce v3.3 Hero Banner" width="100%" />
 
-**Evidence-Driven Multi-Agent Research, Planning & Governed Execution**  
-*From a single objective to a structured, source-linked, QA-reviewed action plan — with human authority at the end.*
+<br />
 
-[![Architecture](https://img.shields.io/badge/Dify%20DSL-35%20Nodes%20%7C%2037%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce.yml)
-[![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
-[![Technical Docs](https://img.shields.io/badge/Technical%20Docs-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf)
-[![Presentation](https://img.shields.io/badge/Championship-Presentation%20PDF-9333ea?style=for-the-badge)](./docs/Universal_AI_Workforce_Championship_Presentation.pdf)
+<p>
+  <strong>Evidence-driven multi-agent research, planning, and governed execution.</strong><br />
+  Built on Dify and Tavily API to turn a single objective into a source-linked, QA-reviewed execution plan — with deterministic gates and human approval at every critical boundary.
+</p>
 
-**Presented at the Create AI Agents Championship**
+<p>
+  <a href="./workflows/universal_ai_workforce.yml"><img src="https://img.shields.io/badge/WORKFLOW-v3.3_%7C_35_NODES_%7C_37_EDGES-6366f1?style=for-the-badge" alt="Workflow v3.3" /></a>
+  <a href="./docs/judge-testing-guide.md"><img src="https://img.shields.io/badge/JUDGE_KIT-11_SCENARIOS-8b5cf6?style=for-the-badge" alt="Judge Kit" /></a>
+  <a href="./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf"><img src="https://img.shields.io/badge/TECH_DOCS-PDF-1e293b?style=for-the-badge" alt="Technical Docs PDF" /></a>
+  <img src="https://img.shields.io/badge/PYTHON-3.11%2B-0f172a?style=for-the-badge&logo=python&logoColor=38bdf8" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/STATUS-CHAMPIONSHIP_PROTOTYPE-334155?style=for-the-badge" alt="Status" />
+</p>
+
+<p>
+  <a href="#how-it-works">How It Works</a> &nbsp;&bull;&nbsp;
+  <a href="#workflow-architecture">Architecture</a> &nbsp;&bull;&nbsp;
+  <a href="#validation--testing-results">Validation</a> &nbsp;&bull;&nbsp;
+  <a href="#demo--documentation">Demo &amp; Docs</a> &nbsp;&bull;&nbsp;
+  <a href="#team--contributors">Team</a>
+</p>
 
 </div>
 
 ---
 
-## 1. Project Vision
+## The Problem
 
-Most AI tools generate plausible text in a single unstructured chat where facts, assumptions, and unchecked recommendations blur together. **Universal AI Workforce** turns a single project objective into a **source-linked, risk-aware execution plan** and shows exactly why that plan is **approved, revised, or blocked**.
+Turning an early-stage objective into an execution-ready plan requires research, strategy, operational planning, and independent review. When done in a single unstructured AI chat:
 
-```text
-EVIDENCE (Tavily) → ANALYSIS (7 AI Roles) → INDEPENDENT QA (Veto Gate) → GOVERNED DECISION (Human Approval)
-```
-
-This system provides structured decision support and auditability. It does **not** guarantee business success, establish absolute factual truth, or autonomously execute business operations.
-
----
-
-## 2. Key Capabilities
-
-- **Live Web Research (Tavily):** Runs three independent searches (`Market`, `Competitors`, `Pricing`) via `POST https://api.tavily.com/search` using a Dify secret environment variable (`TAVILY_API_KEY`).
-- **Normalized Sources Registry:** Deduplicates URLs, assigns stable IDs (`S01`, `S02`, ...), and records category, domain, snippet, publication date (when provided), retrieval timestamp, and Tavily relevance score.
-- **Evidence Ledger & Status Classification:** Distinguishes `SUPPORTED`, `PARTIALLY_SUPPORTED`, `UNSUPPORTED`, `CONFLICTING`, `STALE`, and `SUPPLIED` claims with explicit `EVIDENCE_LEDGER_START` / `EVIDENCE_LEDGER_END` extraction markers.
-- **Research Quality Gate & Fallback:** Routes `FAILED` runs (zero usable sources) to the blocked path; supports `PARTIAL` and `SUPPLIED_ONLY` with explicit warnings when live searches are incomplete or unavailable.
-- **Domain Profiles:** Deterministic sector guardrails (`General (default)`, `Healthcare Clinic`, `NGO / Nonprofit`, `SaaS / Software`, `Hardware / Assistive Devices`, `Cybersecurity Services`).
-- **Fail-Closed Deterministic Governance:** Upstream Error Gate, structured `QA_VERDICT_JSON` contract, hard QA Veto Gates, Report Validation Gate, Human Approval Gate, and JSON Audit Receipts.
+| Failure Mode | Impact |
+| :--- | :--- |
+| **Fragmented Research** | Evidence is scattered, unindexed, or missing clickable source links. |
+| **Mixed Facts & Assumptions** | Generated projections read like verified claims. |
+| **Self-Review Bias** | The same model that drafts the plan is often the only one checking it. |
+| **No Hard Failure Boundaries** | Errors or unsupported outputs flow silently into launch copy. |
+| **Unclear Release Authority** | Drafts lack a structured distinction between pending review and approved output. |
 
 ---
 
-## 3. Architecture Overview (v3.3 — 35 Nodes, 37 Edges)
+## Our Solution
 
-Source of truth: [`workflows/universal_ai_workforce.yml`](./workflows/universal_ai_workforce.yml)
+**Universal AI Workforce** replaces ad-hoc prompting with a **governed, sequential Dify workflow**:
 
-| Node Type | Count | Nodes |
-|---|---:|---|
-| Start | 1 | `start_node` (`project_goal`, `project_context`, `verified_sources`, `domain_profile`, `domain_constraints`, `human_approval`, `ai_engine`, `search_keywords`) |
-| Code | 5 | `domain_profile_node`, `search_query_builder`, `sources_registry_node`, `publication_status_node`, `blocked_receipt_node` |
-| HTTP Request | 3 | `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search` |
-| LLM | 9 | 7 core AI roles + 1 conditional `revision_agent` + 1 conditional `stage_5b_qa` re-reviewer |
-| If/Else | 6 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `report_validation_gate`, `human_approval_gate` |
-| Variable Aggregator | 7 | `approved_verdict`, `approved_plan`, `blocked_verdict`, `blocked_plan`, `blocked_evidence`, `blocked_strategy`, `blocked_execution` |
-| End | 4 | `end_node` (Approved), `end_node_draft` (Draft), `end_node_blocked` (QA/Research Blocked), `end_node_report_blocked` (Report Validation Blocked) |
-| **Total** | **35** | **37 edges** (20 globally unique End output variables: `approved_*`, `draft_*`, `blocked_*`, `invalid_*`) |
+- **Grounded External Research:** Three independent Tavily searches (`Market`, `Competitors`, `Pricing`) populate a normalized **Sources Registry** with stable IDs (`S01`, `S02`, ...).
+- **Traceable Evidence Ledger:** Claims are separated into `SUPPORTED`, `PARTIALLY_SUPPORTED`, `UNSUPPORTED`, `CONFLICTING`, `STALE`, and `SUPPLIED` using explicit extraction markers.
+- **Independent Adversarial QA:** A dedicated QA role evaluates the execution plan and emits a strict machine-checked verdict (`QA_VERDICT_JSON: {"qa_pass": true|false}`).
+- **Fail-Closed Deterministic Gates:** Upstream errors, unusable research, failed QA verdicts, or invalid final reports block progression automatically.
+- **Human-in-the-Loop Authority:** Even passing plans remain `DRAFT - AWAITING HUMAN APPROVAL` until explicitly authorized by an operator.
 
-> **Historical versions retained for reference:** [`workflows/universal_ai_workforce_medical_clinic.yml`](./workflows/universal_ai_workforce_medical_clinic.yml) (`v3.0`, 32 nodes / 34 edges) and [`workflows/UNIVERSAL AI WORKFORCE v3.0.ifpkg`](./workflows/UNIVERSAL%20AI%20WORKFORCE%20v3.0.ifpkg). See [`CHANGELOG.md`](./CHANGELOG.md) for version history (`v2.0.0` → `v3.3.0`).
+> *Decision support, not an autonomous operator:* this system structures research, planning, and auditability—it does **not** guarantee factual truth (`semantic_claims_verified: false`) or execute business operations.
 
 ---
 
-## 4. Seven Core AI Roles & Conditional Revision
+## How It Works
 
-| Stage | Role | Responsibility |
-|---:|---|---|
-| 1 | **Ops Planner** | Defines scope, requirements, constraints, deliverables, and carried-forward verified facts. |
-| 2 | **Market & Solutions Researcher** | Analyzes market, customer needs, competitors, and pricing from the Sources Registry and builds the Evidence Ledger. |
-| 3 | **Business & Strategy Planner** | Translates findings into a practical, cost-conscious strategy while preserving verification markers. |
-| 4 | **Execution Builder** | Turns strategy into a four-week pilot roadmap, content calendar, improvements, and privacy-safe KPIs. |
-| 5 | **QA & Reviewer (Independent)** | Performs adversarial audit and emits `QA_VERDICT_JSON: {"qa_pass": true|false}` on line 1. |
-| 6 | **Growth & Marketing Specialist** | Drafts customer acquisition copy (**runs only after QA passes**). |
-| 7 | **Executive Synthesizer** | Compiles the 12-section evidence-backed executive report for deterministic validation. |
+<div align="center">
+  <img src="./assets/pipeline-animation.svg" alt="Universal AI Workforce v3.3 Animated Pipeline" width="100%" />
+</div>
 
-**Conditional Revision Mechanism (exactly 1 round, never loops):**  
-If Stage 5 fails the first QA Veto Gate, **5R. Revision Agent** rewrites the plan to address QA findings and **5RQ. QA Re-Reviewer** audits it once more. If the second verdict fails or is malformed, `qa_veto_gate_2` routes directly to `end_node_blocked`.
-
-*Note: Code nodes, deterministic If/Else gates, the Evidence Ledger, Variable Aggregators, and the Human Approval Gate are **not** AI agents.*
+1. **Scope & Guardrails:** User submits an objective, context, optional verified sources, search keywords, and a Domain Profile (`General`, `Healthcare Clinic`, `NGO / Nonprofit`, `SaaS / Software`, `Hardware / Assistive Devices`, or `Cybersecurity Services`).
+2. **Automated Web Research:** A deterministic query builder creates three privacy-safe queries sent to Tavily (`Market`, `Competitors`, `Pricing`). Results are deduplicated, normalized, and checked by the **Research Quality Gate** (`COMPLETE`, `PARTIAL`, `SUPPLIED_ONLY`, or `FAILED`).
+3. **Structured Strategy & Pilot Plan:** Research feeds strategy and a concrete four-week pilot execution plan with privacy-safe aggregate KPIs.
+4. **Independent QA & Bounded Revision:** Stage 5 audits the plan. A **QA Veto Gate** enforces the structured JSON verdict. If it fails, one bounded revision (`5R`) and re-review (`5RQ`) run; a second failure routes to `MARKETING BLOCKED BY QA GATE`.
+5. **Synthesis, Validation & Human Decision:** Growth copy and the 12-section executive report run **only after QA passes**. A deterministic **Report Validation Gate** checks required sections, Source IDs, URLs, error markers, and new numbers before the **Human Approval Gate** separates `DRAFT` from `APPROVED`.
 
 ---
 
-## 5. Technical Stack & Third-Party Components
+## The 7 Specialized AI Agents
 
-| Layer | Component | Notes |
-|---|---|---|
-| **Orchestration** | [Dify](https://dify.ai/) (Workflow DSL v0.1.5) | External platform (not redistributed under our terms) |
-| **Web Research** | [Tavily Search API](https://tavily.com/) | External API (`POST https://api.tavily.com/search`), key stored as secret env var |
-| **LLM Providers** | Gemini / Groq / OpenAI-compatible | Configured per environment in Dify Studio or local runner |
-| **Local Tooling** | Python 3.11+ & `PyYAML` (MIT) | Listed in [`requirements.txt`](./requirements.txt) |
-| **CI** | GitHub Actions | Runs syntax, lint, red-team, demo, and judge tests ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) |
+| Stage | Core AI Role | Responsibility |
+| :---: | :--- | :--- |
+| **1** | **Ops Planner** | Defines project scope, requirements, constraints, deliverables, and carried-forward verified facts. |
+| **2** | **Market & Solutions Researcher** | Analyzes market demand, competitors, and pricing from the Sources Registry; builds the Evidence Ledger. |
+| **3** | **Business & Strategy Planner** | Produces a practical, cost-conscious strategy while preserving verification markers. |
+| **4** | **Execution Builder** | Turns strategy into a four-week pilot roadmap, content calendar, improvements, and KPIs. |
+| **5** | **QA & Reviewer** | Performs independent adversarial audit with a strict `QA_VERDICT_JSON` verdict contract. |
+| **6** | **Growth & Marketing Specialist** | Drafts customer acquisition copy (**executed only after QA passes**). |
+| **7** | **Executive Synthesizer** | Compiles the structured 12-section report with linked sources and approval checklist. |
 
----
-
-## 6. Workflow Diagrams & Screenshots
-
-### Full Dify Workflow Canvas
-![Full Dify Workflow](./docs/visuals/workflow_overview.jpg)
-
-### Tavily Research Pipeline & Research Quality Gate
-![Tavily Research Pipeline](./docs/visuals/workflow_research.jpg)
-
-### Independent QA, Bounded Revision & Veto Gates
-![QA & Veto Gates](./docs/visuals/workflow_qa_gates.jpg)
-
-### Executive Synthesis, Report Validation & Human Approval
-![Executive Synthesis & Outputs](./docs/visuals/workflow_outputs.jpg)
+> **Conditional Roles (Not Core Agents):** `5R. Revision Agent` and `5RQ. QA Re-Reviewer` execute **only** when the first QA Veto Gate fails, bounded to **one revision round** with no loop back.
 
 ---
 
-## 7. Demo Availability
+## Workflow Architecture
 
-The hosted Dify demonstration is not publicly linked from this repository. The workflow definition and reproducible local verification instructions remain available for technical review.
+**Current Source of Truth:** [`workflows/universal_ai_workforce.yml`](./workflows/universal_ai_workforce.yml) — **`v3.3` | 35 Nodes | 37 Edges | 20 Globally Unique End Outputs**
 
----
+| Node Type | Count | Components |
+| :--- | :---: | :--- |
+| **Start** | `1` | `start_node` (8 input variables) |
+| **LLM** | `9` | 7 core AI roles + 2 conditional (`revision_agent`, `stage_5b_qa`) |
+| **HTTP Request** | `3` | `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search` |
+| **Code** | `5` | `domain_profile_node`, `search_query_builder`, `sources_registry_node`, `publication_status_node`, `blocked_receipt_node` |
+| **If/Else Gates** | `6` | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `report_validation_gate`, `human_approval_gate` |
+| **Variable Aggregators** | `7` | `approved_verdict`, `approved_plan`, `blocked_verdict`, `blocked_plan`, `blocked_evidence`, `blocked_strategy`, `blocked_execution` |
+| **End** | `4` | `end_node` (`approved_*`), `end_node_draft` (`draft_*`), `end_node_blocked` (`blocked_*`), `end_node_report_blocked` (`invalid_*`) |
+| **Total** | **`35`** | **`37` edges** |
 
-## 8. Judge Testing Guide & Documentation
+*Historical reference retained:* [`workflows/universal_ai_workforce_medical_clinic.yml`](./workflows/universal_ai_workforce_medical_clinic.yml) (`v3.0`, 32 nodes / 34 edges) and [`workflows/UNIVERSAL AI WORKFORCE v3.0.ifpkg`](./workflows/UNIVERSAL%20AI%20WORKFORCE%20v3.0.ifpkg).
 
-- **Judge Testing Guide:** [`docs/judge-testing-guide.md`](./docs/judge-testing-guide.md)
-- **11 Reproducible Scenarios (Offline Mock):** [`docs/judge-scenarios.md`](./docs/judge-scenarios.md)
-- **Technical Architecture PDF (v3.3):** [`docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf`](./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf)
-- **Project Overview PDF:** [`docs/Universal_AI_Workforce_v3_Project_Overview.pdf`](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)
-- **Championship Presentation PDF:** [`docs/Universal_AI_Workforce_Championship_Presentation.pdf`](./docs/Universal_AI_Workforce_Championship_Presentation.pdf)
-- **Live Dify Cloud Run Evidence:** [`docs/live-dify-run-cybersecurity-morocco.md`](./docs/live-dify-run-cybersecurity-morocco.md)
+<details>
+<summary><strong>View Dify Cloud Canvas Screenshots</strong></summary>
 
----
+<br />
 
-## 9. Installation & Execution
+| Full 35-Node Workflow Overview | Tavily Research Chain & Quality Gate |
+| :---: | :---: |
+| ![Full Workflow](./docs/visuals/workflow_overview.jpg) | ![Research Pipeline](./docs/visuals/workflow_research.jpg) |
 
-### Option A: Import into Dify Cloud (Recommended for Live Research)
-1. Open **Dify Studio** → **Import DSL file**.
-2. Upload [`workflows/universal_ai_workforce.yml`](./workflows/universal_ai_workforce.yml).
-3. In **Environment Variables**, set `TAVILY_API_KEY` (stored as a secret — never commit keys to Git).
-4. Configure your reachable LLM provider (e.g., Gemini, Groq, or OpenAI).
-5. Run with [`examples/judge_cybersecurity_morocco.json`](./examples/judge_cybersecurity_morocco.json).
+| Independent QA, Veto & Bounded Revision | Report Validation & Human Approval Ends |
+| :---: | :---: |
+| ![QA Gates](./docs/visuals/workflow_qa_gates.jpg) | ![Outputs](./docs/visuals/workflow_outputs.jpg) |
 
-### Option B: Local Python Verification & Runner
-```bash
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# Offline governance & regression suite (no API key needed)
-python scripts/lint_workflow.py
-python scripts/redteam.py
-python scripts/demo_run.py
-python scripts/judge_demo.py
-
-# Single local mock run (clearly tagged SIMULATED / MOCK)
-python scripts/run_workflow.py --file workflows/universal_ai_workforce_medical_clinic.yml --provider mock --inputs examples/judge_cybersecurity_morocco.json --out runs/judge_mock
-```
-
-Copy [`.env.example`](./.env.example) to `.env` if you run local OpenAI-compatible tests. `.env` is ignored by Git.
+</details>
 
 ---
 
-## 10. Example Inputs & Documented Results
+## Quality Assurance & Human Oversight
 
-- **Primary Competition Demo:** [`examples/judge_cybersecurity_morocco.json`](./examples/judge_cybersecurity_morocco.json) — Cybersecurity Readiness Service for Moroccan SMEs.
-- **Additional Examples:** [`examples/clinic_input.json`](./examples/clinic_input.json), [`examples/saas_input.json`](./examples/saas_input.json), and historical clinic docs in [`docs/medical-clinic-demo/`](./docs/medical-clinic-demo/).
-- **Documented Live Run (`v3.0.0`):** `research_status: PARTIAL`, `source_count: 5`, `qa_pass: true`, `report_valid: true`, `semantic_claims_verified: false`, `human_approval_declared: false`, `needs_verification_markers: 11`, output status `DRAFT - AWAITING HUMAN APPROVAL` ([full log](./docs/live-dify-run-cybersecurity-morocco.md)).
+These mechanisms are **deterministic workflow controls**, not independent AI agents:
+
+- **Research Quality Gate:** Blocks runs with `FAILED` research before Stage 2; permits `COMPLETE`, `PARTIAL`, and `SUPPLIED_ONLY` with explicit warnings.
+- **Upstream Error Gate:** Detects `[ERROR - STAGE` defaults from Stages 1–4 and routes straight to the blocked path.
+- **Hard QA Veto Gates (`qa_veto_gate`, `qa_veto_gate_2`):** Require exact prefix `QA_VERDICT_JSON: {"qa_pass": true}` and reject `"qa_pass": false` or `FAIL`.
+- **Report Validation Gate:** Verifies 12 required headings, Evidence Ledger markers, Source ID existence, URL validity, error markers, and newly introduced numeric claims.
+- **Human Approval Gate:** Splits valid outputs into `DRAFT - AWAITING HUMAN APPROVAL` (default) or `AUTHORIZED_BY_HUMAN_OPERATOR`.
+- **Audit Receipts:** Structured JSON emitted on every terminal path recording `path`, `research_status`, `qa_pass`, `blocked_by`, `source_count`, `semantic_claims_verified: false`, and `needs_verification_markers`.
+
+---
+
+## Technology Stack
+
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| **Orchestration** | [Dify](https://dify.ai/) (DSL v0.1.5) | Visual multi-agent workflow engine & cloud hosting |
+| **Web Research** | [Tavily Search API](https://tavily.com/) | Market, competitor, and pricing retrieval (`POST /search`) |
+| **LLM Providers** | Gemini / Groq / OpenAI-compatible | Configured per environment (no keys committed in repo) |
+| **Local Tooling** | Python 3.11+ & `PyYAML` (MIT) | Linter, red-team suite, demo & judge runners ([`requirements.txt`](./requirements.txt)) |
+| **CI Automation** | GitHub Actions | Automated syntax, lint, red-team, demo & judge checks ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) |
+
+---
+
+## Validation & Testing Results
+
+### Automated Local Verification Suite (`chore/repository-security-and-consistency`)
+
+| Check | Command | Result |
+| :--- | :--- | :--- |
+| **Python Syntax** | `python -m py_compile scripts/*.py` | **PASSED** (6/6 files, exit `0`) |
+| **Workflow Linter (v3.3)** | `python scripts/lint_workflow.py` | **333 / 333 checks passed** (exit `0`) |
+| **Workflow Linter (v3.0 legacy)** | `python scripts/lint_workflow.py --file workflows/universal_ai_workforce_medical_clinic.yml` | **327 / 327 checks passed** (exit `0`) |
+| **Red-Team Governance (v3.3 & v3.0)** | `python scripts/redteam.py` | **ALL CASES PASSED** (exit `0`) |
+| **Demo Scenarios (Mock)** | `python scripts/demo_run.py` | **7 / 7 scenarios passed** (exit `0`) |
+| **Judge Testing Kit (Mock)** | `python scripts/judge_demo.py` | **11 / 11 scenarios passed** (`SIMULATED / MOCK`, exit `0`) |
+
+### Documented Live Dify Cloud Run (`v3.0.0` — Moroccan SME Cybersecurity)
+
+| Metric | Recorded Value |
+| :--- | :--- |
+| **End Path** | `DRAFT - AWAITING HUMAN APPROVAL` |
+| **Research Status** | `PARTIAL` (`5` sources: `S01`–`S05`) |
+| **QA Verdict** | `qa_pass: true` |
+| **Verification Markers** | `11` `[NEEDS VERIFICATION]` flags |
+| **Semantic Claims Verified** | `false` (deterministic checks only) |
 
 ![Live Dify Cloud Run](./docs/visuals/live_run_01.jpg)
 
----
-
-## 11. Known Limitations
-
-- **Deterministic ≠ Semantic Verification:** Report validation checks structure, Source IDs, URLs, error markers, and new numbers—it does **not** semantically verify factual truth (`semantic_claims_verified: false`).
-- **Tavily Relevance ≠ Truth:** Web results can be incomplete, regional, or stale.
-- **Operator-Declared Approval:** Human approval currently relies on an input declaration rather than authenticated identity/RBAC sign-off.
-- **Post-QA Stages:** Growth (Stage 6) and Executive Synthesis (Stage 7) run after QA; they are checked by the deterministic Report Validation Gate rather than re-audited by the QA LLM.
-- **Not Yet SaaS-Ready:** Multi-tenancy, user authentication, billing, usage metering, and formal data retention/deletion policies are not implemented.
+> Full execution log and source list: [`docs/live-dify-run-cybersecurity-morocco.md`](./docs/live-dify-run-cybersecurity-morocco.md)
 
 ---
 
-## 12. Team
+## Project Structure
 
-- **Badre Ben Rabbar** — Digital Infrastructure | Systems & Networks
-- **Anas Ramin** — Data Science | Python • SQL • Power BI
+```text
+universal-ai-workforce/
+├── assets/
+│   ├── hero-banner.svg                     # Animated hero visual
+│   └── pipeline-animation.svg              # Animated multi-agent pipeline diagram
+├── workflows/
+│   ├── universal_ai_workforce.yml          # Current v3.3 workflow (35 nodes, 37 edges)
+│   ├── universal_ai_workforce_medical_clinic.yml  # Legacy v3.0 reference (32 nodes, 34 edges)
+│   └── UNIVERSAL AI WORKFORCE v3.0.ifpkg   # Packaged v3.0 Dify export
+├── scripts/
+│   ├── lint_workflow.py                    # Version-aware graph & contract linter
+│   ├── redteam.py                          # Adversarial & fail-closed governance tests
+│   ├── demo_run.py                         # 7 end-to-end mock scenarios
+│   ├── judge_demo.py                       # 11 reproducible judge scenarios
+│   ├── run_workflow.py                     # Local workflow runner (mock/Ollama/OpenAI)
+│   └── switch_model.py                     # Bulk LLM provider/model switcher
+├── examples/
+│   ├── judge_cybersecurity_morocco.json    # Primary competition demo input
+│   ├── clinic_input.json                   # Historical healthcare example
+│   └── saas_input.json                     # SaaS example
+├── docs/
+│   ├── Universal_AI_Workforce_v3_Technical_Architecture.pdf
+│   ├── Universal_AI_Workforce_v3_Project_Overview.pdf
+│   ├── Universal_AI_Workforce_Championship_Presentation.pdf
+│   ├── judge-testing-guide.md
+│   ├── judge-scenarios.md
+│   ├── live-dify-run-cybersecurity-morocco.md
+│   ├── medical-clinic-demo/                # Historical v2.1 demo docs
+│   └── visuals/                            # Dify canvas & live run screenshots
+├── .github/workflows/ci.yml                # GitHub Actions verification pipeline
+├── .env.example                            # Safe placeholder environment template
+├── requirements.txt                        # Direct Python dependencies (PyYAML)
+└── CHANGELOG.md                            # Release history (v2.0.0 → v3.3.0)
+```
 
 ---
 
-## 13. License & Usage Status
+## Demo & Documentation
 
-**All Rights Reserved — No Open-Source License Granted.**  
-This repository is published publicly as a technical showcase and competition submission. No `LICENSE` file is currently included, which means no permission is granted to copy, modify, redistribute, or use this code or workflow commercially without written authorization from the authors.
+- **Self-Hosted / Dify Import:** Import [`workflows/universal_ai_workforce.yml`](./workflows/universal_ai_workforce.yml) into your own Dify workspace and configure `TAVILY_API_KEY` as a secret Environment Variable. *(No public execution endpoint is exposed.)*
+- **Quick Local Setup:**
+  ```bash
+  pip install -r requirements.txt
+  python scripts/lint_workflow.py
+  python scripts/redteam.py
+  python scripts/demo_run.py
+  python scripts/judge_demo.py
+  ```
+- **Guides & PDFs:** [Judge Testing Guide](./docs/judge-testing-guide.md) &bull; [11 Judge Scenarios](./docs/judge-scenarios.md) &bull; [Technical Architecture PDF](./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf) &bull; [Project Overview PDF](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf) &bull; [Championship Presentation PDF](./docs/Universal_AI_Workforce_Championship_Presentation.pdf) &bull; [Changelog](./CHANGELOG.md)
+
+---
+
+## Future Roadmap
+
+*(Planned directions — **not** currently implemented)*
+
+- **Authenticated Approver Identity:** Replace self-declared approval dropdown with OAuth/RBAC signed approvals.
+- **Claim-Level Semantic Verification:** Upgrade deterministic citation checks with automated claim-to-source entailment verification.
+- **Post-QA Review Pass:** Extend QA auditing to cover Stage 6 (Growth) and Stage 7 (Executive Report) outputs.
+- **Multi-Tenant SaaS Layer:** Isolated customer workspaces, encrypted per-tenant API vaults, usage metering, and rate limits.
+- **Formal Data Governance:** Written retention, storage, and deletion policy aligned with privacy regulations.
+
+---
+
+## Team & Contributors
+
+Presented at the **Create AI Agents Championship**
+
+| Contributor | Specialization | Contact |
+| :--- | :--- | :--- |
+| **Badre Ben Rabbar** | Digital Infrastructure &bull; Systems &amp; Networks | [LinkedIn](https://www.linkedin.com/in/badre-ben-rabbar-21b1a8284/) &bull; [Portfolio](https://badrsec.vercel.app/) |
+| **Anas Ramin** | Data Science &bull; Python &bull; SQL &bull; Power BI | [LinkedIn](https://www.linkedin.com/in/anas-erami/) |
+
+---
+
+<div align="center">
+  <sub><strong>All Rights Reserved &mdash; No Open-Source License Granted.</strong> Published publicly as a technical showcase and competition submission. No permission is granted to copy, modify, redistribute, or use this code or workflow commercially without written authorization from the authors.</sub>
+</div>
