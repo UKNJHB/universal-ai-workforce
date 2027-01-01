@@ -1,18 +1,18 @@
 <div align="center">
 
-# Universal AI Workforce v3.0
+# Universal AI Workforce v3.3
 
 **Evidence-Driven Multi-Agent Research, Planning & Governed Execution**  
 *From a single objective to a structured, source-linked, QA-reviewed action plan — with human authority at the end.*
 
 [![Live Dify Demo](https://img.shields.io/badge/Live%20Demo-Dify%20Cloud-2563eb?style=for-the-badge)](https://udify.app/workflow/CB6tdUgB3DI8Lu1l)
-[![Architecture](https://img.shields.io/badge/Dify%20DSL-32%20Nodes%20%7C%2034%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce_medical_clinic.yml)
+[![Architecture](https://img.shields.io/badge/Dify%20DSL-35%20Nodes%20%7C%2037%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce_medical_clinic.yml)
 [![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
-[![Project PDF](https://img.shields.io/badge/Project%20Overview-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Project_Overview.pdf)
+[![Tech Docs](https://img.shields.io/badge/Technical%20Docs-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf)
 [![Presentation](https://img.shields.io/badge/Championship-Presentation%20PDF-9333ea?style=for-the-badge)](./docs/Universal_AI_Workforce_Championship_Presentation.pdf)
 
 **Presented at the Create AI Agents Championship**  
-**Team:** Badre Ben Rabbar *(Digital Infrastructure | Systems & Networks)* &bull; Anas Erami *(Data Science | Python • SQL • Power BI)*
+**Team:** Badre Ben Rabbar *(Digital Infrastructure | Systems & Networks)* &bull; Anas Ramin *(Data Science | Python • SQL • Power BI)*
 
 </div>
 
