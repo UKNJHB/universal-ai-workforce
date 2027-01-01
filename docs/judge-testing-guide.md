@@ -1,7 +1,9 @@
 # Judge Testing Guide — Universal AI Workforce v3.3
 
-## 1. Self-Hosted / Dify Studio Import
-- **Workflow DSL:** Import [`workflows/universal_ai_workforce.yml`](../workflows/universal_ai_workforce.yml) into your own Dify workspace and configure `TAVILY_API_KEY` as a secret Environment Variable. *(No public execution link is exposed.)*
+> **Important:** The live Dify Cloud demo is provided for evaluation only and is subject to availability and API/model quota limits. Please avoid automated or high-volume runs.
+
+## 1. Live Web Application (Zero Setup)
+- **Live Dify App:** https://udify.app/workflow/CB6tdUgB3DI8Lu1l
 - **Recommended Test Input:** Use the Cybersecurity Readiness & Awareness Sprint for Moroccan SMEs from [`examples/judge_cybersecurity_morocco.json`](../examples/judge_cybersecurity_morocco.json).
 - **Expected Behaviour:** The workflow executes 3 Tavily searches (`Market`, `Competitors`, `Pricing`), builds a normalized Sources Registry (`S01`, `S02`, ...), runs independent QA, validates the report deterministically, and outputs `DRAFT - AWAITING HUMAN APPROVAL` by default.
 - **Note on Limitations:** A `qa_pass: true` verdict and passing report validation confirm structural/governance checks—they do **not** establish factual truth (`semantic_claims_verified: false`).
