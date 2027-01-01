@@ -1,6 +1,6 @@
 # Live Dify Cloud Run — Cybersecurity Readiness Service for Moroccan SMEs
 
-> **Version Note:** This documented run reflects **v3.0.0** (`research_status: PARTIAL`, `source_count: 5`, `qa_pass: true`, `semantic_claims_verified: false`). The public Dify demo is provided for evaluation only and is subject to availability and API quota limits.
+> **Version Note:** This documented run reflects **v3.0.0** (`research_status: PARTIAL`, `source_count: 5`, `qa_pass: true`, `semantic_claims_verified: false`). The live Dify execution was documented during development. Its public execution link is no longer published.
 
 - **Execution Mode:** Dify Cloud workflow run *(public execution link removed)*
 - **Publication Status:** `DRAFT - AWAITING HUMAN APPROVAL`
