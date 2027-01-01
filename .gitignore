@@ -1,5 +1,33 @@
+# Environment and credentials
 .env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editors and operating systems
 .vscode/
+.idea/
 .DS_Store
 Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Archives and local execution outputs
 *.zip
+runs/last/
+runs/*_live/
