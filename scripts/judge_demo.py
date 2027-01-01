@@ -11,7 +11,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_workflow as runner
 
-WORKFLOW_PATH = Path("workflows/universal_ai_workforce_medical_clinic.yml")
+WORKFLOW_PATH = Path("workflows/universal_ai_workforce.yml")
 DEMO_INPUT = Path("examples/judge_cybersecurity_morocco.json")
 
 SCENARIOS = [

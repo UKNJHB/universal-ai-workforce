@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce_medical_clinic.yml")
+DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce.yml")
 
 DEFAULT_MESSAGE = "[ERROR - {stage} FAILED] Unable to generate output. Check the model provider connection and the selected model, then rerun the workflow."
 

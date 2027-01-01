@@ -49,7 +49,7 @@ SCENARIOS = [
 
 
 def main():
-    workflow_path = Path("workflows/universal_ai_workforce_medical_clinic.yml")
+    workflow_path = Path("workflows/universal_ai_workforce.yml")
     data = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     out_root = Path("runs/demo")
     out_root.mkdir(parents=True, exist_ok=True)

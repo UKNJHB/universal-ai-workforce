@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce_medical_clinic.yml")
+DEFAULT_WORKFLOW = Path("workflows/universal_ai_workforce.yml")
 
 PASS_VERDICT = 'QA_VERDICT_JSON: {"qa_pass": true}\nFINDINGS: no fabrication found\nAPPROVED_PLAN_SUMMARY: safe execution elements only.'
 PASS_WITH_FINDINGS = 'QA_VERDICT_JSON: {"qa_pass": true}\nFINDINGS: two items flagged as NEEDS VERIFICATION\nAPPROVED_PLAN_SUMMARY: safe roadmap only.'
