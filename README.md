@@ -6,7 +6,7 @@
 *From a single objective to a structured, source-linked, QA-reviewed action plan — with human authority at the end.*
 
 [![Live Dify Demo](https://img.shields.io/badge/Live%20Demo-Dify%20Cloud-2563eb?style=for-the-badge)](https://udify.app/workflow/CB6tdUgB3DI8Lu1l)
-[![Architecture](https://img.shields.io/badge/Dify%20DSL-35%20Nodes%20%7C%2037%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce_medical_clinic.yml)
+[![Architecture](https://img.shields.io/badge/Dify%20DSL-35%20Nodes%20%7C%2037%20Edges-7c3aed?style=for-the-badge)](./workflows/universal_ai_workforce.yml)
 [![Judge Kit](https://img.shields.io/badge/Judge%20Kit-11%20Scenarios-059669?style=for-the-badge)](./docs/judge-testing-guide.md)
 [![Tech Docs](https://img.shields.io/badge/Technical%20Docs-PDF-dc2626?style=for-the-badge)](./docs/Universal_AI_Workforce_v3_Technical_Architecture.pdf)
 [![Presentation](https://img.shields.io/badge/Championship-Presentation%20PDF-9333ea?style=for-the-badge)](./docs/Universal_AI_Workforce_Championship_Presentation.pdf)
@@ -34,18 +34,18 @@ Most AI tools generate plausible text. **Universal AI Workforce** makes the plan
 
 ---
 
-## Architecture (32 Nodes, 34 Edges)
+## Architecture (35 Nodes, 37 Edges)
 
 | Node Type | Count | Role |
 |---|---:|---|
-| Start | 1 | Captures `project_goal`, `project_context`, `search_keywords`, `domain_profile`, `human_approval` |
+| Start | 1 | Captures `project_goal`, `project_context`, `search_keywords`, `verified_sources`, `domain_profile`, `domain_constraints`, `human_approval`, `ai_engine` |
 | Code | 5 | `domain_profile_node`, `search_query_builder`, `sources_registry_node`, `publication_status_node`, `blocked_receipt_node` |
 | HTTP Request | 3 | `tavily_market_search`, `tavily_competitor_search`, `tavily_pricing_search` |
 | LLM | 9 | 7 core AI roles + 1 bounded `revision_agent` + 1 `stage_5b_qa` re-reviewer |
 | If/Else | 6 | `research_quality_gate`, `upstream_error_gate`, `qa_veto_gate`, `qa_veto_gate_2`, `report_validation_gate`, `human_approval_gate` |
-| Variable Aggregator | 4 | `approved_verdict`, `approved_plan`, `blocked_verdict`, `blocked_plan` |
+| Variable Aggregator | 7 | `approved_verdict`, `approved_plan`, `blocked_verdict`, `blocked_plan`, `blocked_evidence`, `blocked_strategy`, `blocked_execution` |
 | End | 4 | `end_node` (Authorized), `end_node_draft` (Draft), `end_node_blocked` (QA/Research Blocked), `end_node_report_blocked` (Report Validation Blocked) |
-| **Total** | **32** | **34 edges** |
+| **Total** | **35** | **37 edges** |
 
 ---
 
@@ -72,7 +72,7 @@ See [**Live Dify Cloud Run — Moroccan SME Cybersecurity**](./docs/live-dify-ru
 ## Quick Start: Live Dify Cloud vs. Local Runner
 
 ### Option A: Dify Cloud (Live Tavily Research)
-1. Import [`./workflows/universal_ai_workforce_medical_clinic.yml`](./workflows/universal_ai_workforce_medical_clinic.yml) into **Dify Studio**.
+1. Import [`./workflows/universal_ai_workforce.yml`](./workflows/universal_ai_workforce.yml) (**v3.3**) into **Dify Studio**.
 2. In **Environment Variables**, set `TAVILY_API_KEY` (secret).
 3. Run with [`./examples/judge_cybersecurity_morocco.json`](./examples/judge_cybersecurity_morocco.json).
 
