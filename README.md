@@ -245,10 +245,10 @@ universal-ai-workforce/
 
 Presented at the **Create AI Agents Championship**
 
-| Contributor | Specialization |
-| :--- | :--- |
-| **Badre Ben Rabbar** | Digital Infrastructure &bull; Systems &amp; Networks |
-| **Anas Ramin** | Data Science &bull; Python &bull; SQL &bull; Power BI |
+| Contributor | Specialization | Contact |
+| :--- | :--- | :--- |
+| **Badre Ben Rabbar** | Digital Infrastructure &bull; Systems &amp; Networks | [LinkedIn](https://www.linkedin.com/in/badre-ben-rabbar-21b1a8284/) &bull; [Portfolio](https://badrsec.vercel.app/) |
+| **Anas Ramin** | Data Science &bull; Python &bull; SQL &bull; Power BI | [LinkedIn](https://www.linkedin.com/in/anas-erami/) |
 
 ---
 
